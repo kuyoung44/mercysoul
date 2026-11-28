@@ -22,18 +22,29 @@ router.post('/orchestrator/plan', (req, res) => {
 });
 
 router.post('/orchestrator/command', async (req, res) => {
-  const auth = authorizeOrchestration(req, { allowWrite: true });
-  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
-  const command = req.body?.command;
+  const command = String(req.body?.command || '').trim();
   if (!command) return res.status(400).json({ ok: false, error: 'command is required' });
+
+  const auth = authorizeOrchestration(req, {
+    allowWrite: true,
+    requiredScope: `orchestrator.command:${command}`,
+  });
+  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error, code: auth.code, requiredScope: auth.requiredScope });
+
   const plan = routeCommand(command);
-  if (plan.requiresApproval && req.body?.execute !== true) {
-    return res.status(202).json({ ok: true, execution: 'approval-required', plan });
-  }
   try {
     const accepted = await createCommandTask(command, { agents: req.body?.agents, priority: req.body?.priority });
-    const execution = await executeOrchestrationTask(accepted.task.id, { payload: req.body?.payload || {}, continueOnError: req.body?.continueOnError === true });
-    res.status(execution.halted ? 502 : 201).json({ ok: !execution.halted, execution: execution.halted ? 'halted' : 'completed', plan, ...execution });
+    const execution = await executeOrchestrationTask(accepted.task.id, {
+      payload: req.body?.payload || {},
+      continueOnError: req.body?.continueOnError === true,
+    });
+    res.status(execution.halted ? 502 : 201).json({
+      ok: !execution.halted,
+      execution: execution.halted ? 'halted' : 'completed',
+      plan,
+      approval: auth.approval,
+      ...execution,
+    });
   } catch (error) {
     res.status(500).json({ ok: false, error: error.message });
   }
@@ -48,11 +59,18 @@ router.get('/orchestrator/tasks/:id', async (req, res) => {
 });
 
 router.post('/orchestrator/tasks/:id/control', async (req, res) => {
-  const auth = authorizeOrchestration(req, { allowWrite: true });
-  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
+  const action = String(req.body?.action || '').trim();
+  if (!action) return res.status(400).json({ ok: false, error: 'action is required' });
+
+  const auth = authorizeOrchestration(req, {
+    allowWrite: true,
+    requiredScope: `orchestrator.task:${req.params.id}:control:${action}`,
+  });
+  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error, code: auth.code, requiredScope: auth.requiredScope });
+
   try {
-    const result = await controlCommandTask(req.params.id, req.body?.action, req.body?.payload || {});
-    res.json({ ok: true, ...result });
+    const result = await controlCommandTask(req.params.id, action, req.body?.payload || {});
+    res.json({ ok: true, approval: auth.approval, ...result });
   } catch (error) {
     res.status(400).json({ ok: false, error: error.message });
   }
