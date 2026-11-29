@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
 
+# Public pages are crawlable. Search-engine ownership and submission remain manual founder steps.
 Sitemap: https://mercysoul.vercel.app/sitemap.xml

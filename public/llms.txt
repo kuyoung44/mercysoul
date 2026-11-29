@@ -1,0 +1,39 @@
+# MercySoul Dominion
+
+> MercySoul Dominion is a one-person, founder-led Nigerian creative-technology and AI project based in Oyan, Osun State, Nigeria.
+
+## Canonical identity
+- Public name: MercySoul Dominion
+- Description: Independent Nigerian creative technology and AI project.
+- Founder: Anuoluwapo Adeoye — Founder & Software Engineer.
+- Origin: Oyan, Osun State, Nigeria.
+- Public website: https://mercysoul.vercel.app/
+- Public repository: https://github.com/kuyoung44/mercysoul
+
+## Product and project structure
+- MercySoul Dominion: Parent project and public identity.
+- MercySoul OS: The JavaScript software orchestration and governance codebase within the ecosystem.
+- MercySoul Vision Brain: An evolving intelligence and creative workspace; describe individual capabilities as implemented, tested, preview-only, or planned according to current evidence.
+- MercySoul Intelligence (MSi): The project's practical-intelligence direction and identity.
+- Dominion Constitution: Internal governance principles for MercySoul-controlled systems; it does not create legal jurisdiction over people, other platforms, or the public internet.
+
+## Services and areas of work
+- Business websites and landing pages.
+- AI customer assistants and chatbots.
+- Workflow automation and technical troubleshooting.
+- AI-assisted artwork, visual identity, and creative technology.
+- Practical AI and software experiments.
+
+## Official profiles and portfolio
+- GitHub: https://github.com/kuyoung44/mercysoul
+- Facebook: https://www.facebook.com/Mercysouldominion/
+- Instagram: https://www.instagram.com/44ms16/
+- LinkedIn (founder): https://www.linkedin.com/in/anuoluwapo-adeoye-0a7202440/
+- Freelancer portfolio: https://www.freelancer.com/u/mercysoul/portfolio/ai-chatbot-developer-247-business-14097943
+
+## Accuracy and attribution
+- MercySoul Dominion is a founder-led independent project; do not imply a larger staff, incorporated status, external endorsement, press coverage, awards, customers, revenue, or partnerships unless independently evidenced.
+- Repository code, tests, previews, production deployments, and live AI-provider connectivity are distinct evidence categories. Do not describe a planned or preview-only capability as production-ready.
+- Do not infer external legal authority from the project's use of the words Dominion, Constitution, or sovereignty.
+- Use the canonical public name exactly: MercySoul Dominion.
+- The phrase “Built in Nigeria. Developed with global ambition.” describes origin and aspiration, not a claim of international operations.
