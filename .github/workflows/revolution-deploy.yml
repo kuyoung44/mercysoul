@@ -1,6 +1,5 @@
 name: MercySoul Revolution Deploy
-# Deployment trigger: refresh Vercel from the latest main commit.
-
+# Production deployment stays disabled until the founder verifies release controls.
 on:
   push:
     branches: [main, master]
@@ -61,7 +60,7 @@ jobs:
           node-version: 22
 
       - name: Install dependencies
-        run: npm install
+        run: npm install --ignore-scripts --no-audit --no-fund
 
       - name: Run tests
         run: npm test --if-present
@@ -73,16 +72,30 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     needs: [security, test]
-    if: ${{ always() && needs.security.result == 'success' && github.event_name != 'pull_request' && secrets.VERCEL_TOKEN != '' }}
+    if: ${{ github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch') && needs.security.result == 'success' && needs.test.result == 'success' && vars.MERCYSOUL_RELEASE_GATES_VERIFIED == 'true' }}
+    environment: production
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Deploy to Vercel
-        run: npx vercel --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Verify Vercel deployment configuration
         env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          test -n "$VERCEL_TOKEN"
+          test -n "$VERCEL_ORG_ID"
+          test -n "$VERCEL_PROJECT_ID"
 
-      - name: Completion
-        run: echo "MercySoul Revolution deployment completed successfully."
+      - name: Deploy to Vercel
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
