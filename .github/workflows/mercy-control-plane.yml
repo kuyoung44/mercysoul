@@ -89,8 +89,8 @@ jobs:
 
   vercel:
     name: Vercel production deploy
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_vercel && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && vars.MERCYSOUL_RELEASE_GATES_VERIFIED == 'true' }}
-    needs: verify
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_vercel && inputs.verify_live && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && needs.live.result == 'success' && vars.MERCYSOUL_RELEASE_GATES_VERIFIED == 'true' }}
+    needs: [verify, live]
     runs-on: ubuntu-latest
     environment: production
     steps:
