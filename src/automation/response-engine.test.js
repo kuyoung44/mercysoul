@@ -1,0 +1,53 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  automationResponseStatus,
+  buildAutomationResponse,
+  createAutomationPlan,
+} from './response-engine.js';
+
+test('classifies a basic information request as safe to present', () => {
+  const result = buildAutomationResponse({ message: 'What is MercySoul Vision Brain?' });
+  assert.equal(result.intent, 'information');
+  assert.equal(result.status, 'draft-ready');
+  assert.equal(result.executionPerformed, false);
+  assert.equal(result.externalMutation, false);
+});
+
+test('routes a sales enquiry for human review', () => {
+  const result = buildAutomationResponse({ message: 'What is the price for a website?' });
+  assert.equal(result.intent, 'sales_enquiry');
+  assert.equal(result.status, 'review-recommended');
+  assert.equal(result.humanReviewRecommended, true);
+});
+
+test('requires scoped approval for sending an email', () => {
+  const result = buildAutomationResponse({
+    message: 'Please send this email to the customer',
+    requestedAction: 'send_email',
+  });
+  assert.equal(result.status, 'approval-required');
+  assert.equal(result.requiresApproval, true);
+  assert.equal(result.executionPerformed, false);
+});
+
+test('does not permit execution in generated plans', () => {
+  const plan = createAutomationPlan({ message: 'Publish this announcement', requestedAction: 'publish_content' });
+  assert.equal(plan.status, 'awaiting-approval');
+  assert.equal(plan.executionAllowed, false);
+  assert.equal(plan.externalMutation, false);
+  assert.equal(plan.steps.find((step) => step.id === 'execute').status, 'blocked-by-design');
+});
+
+test('rejects empty messages', () => {
+  assert.throws(() => buildAutomationResponse({ message: '   ' }), /message is required/);
+  assert.throws(() => createAutomationPlan({}), /message is required/);
+});
+
+test('reports draft-only capability honestly', () => {
+  const status = automationResponseStatus();
+  assert.equal(status.version, '2.0.0');
+  assert.equal(status.executionEnabled, false);
+  assert.equal(status.humanJudgmentRequired, true);
+  assert.ok(status.approvalRequiredFor.includes('device_control'));
+});
