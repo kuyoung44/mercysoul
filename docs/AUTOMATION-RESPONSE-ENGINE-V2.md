@@ -1,7 +1,7 @@
 # MercySoul Automation Response Engine 2.0
 
 **Status:** Feature-branch implementation; draft-only foundation  
-**Runtime integration:** Not yet connected to HTTP routes, external providers, or production  
+**Runtime integration:** Connected to Vision Brain HTTP chat and MercySoul Bot chat; outbound dispatch is held for approval-required requests  
 **Execution:** Disabled by design
 
 ## Purpose
@@ -33,14 +33,22 @@ Provide a predictable response-planning layer for MercySoul Dominion. The engine
 - Human judgment remains required for consequential operations.
 - Input text is bounded; empty requests are rejected.
 
+## Runtime integration completed on this feature branch
+
+- `api/chat.js` classifies Vision Brain chat input before calling Gemini and returns the automation plan with the response.
+- `src/agent/mercysoul-bot.js` attaches the same plan to MercySoul Bot responses and stops before model invocation when a consequential action is requested.
+- WhatsApp Cloud and Facebook Messenger webhook handlers hold outbound reply dispatch when the Guardian marks a request as approval-required.
+- Sales, support, and appointment requests are marked for human review; this is a recommendation, not a durable approval record.
+- These changes do not create or send approvals, persist tasks, or execute consequential actions.
+
 ## Next integration gates
 
-Before this module is connected to live services:
-- Add authenticated HTTP endpoints and request-level rate limits.
+Before this module is connected to further live services:
+- Add authenticated approval-management endpoints and request-level authorization.
 - Persist tasks and audit events using the configured durable store.
 - Bind approvals to an immutable proposal digest, exact action, scope, approver, and expiry.
 - Add idempotency keys and retry limits for provider adapters.
-- Add provider-specific adapters with least-privilege credentials.
+- Add provider-specific adapters with least-privilege credentials and an approval-aware dispatch boundary.
 - Add end-to-end tests in a non-production environment.
 - Keep production rollout and database migrations behind separate explicit approval.
 
