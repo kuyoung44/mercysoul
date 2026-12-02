@@ -13,10 +13,10 @@ async function get(url) {
   });
 }
 function hasMeta(html, key) {
-  const tags = html.match(/<meta\\b[^>]*>/gi) || [];
+  const tags = html.match(/<meta\b[^>]*>/gi) || [];
   return tags.some(tag => {
-    const name = tag.match(/\\b(?:name|property)\\s*=\\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
-    const value = tag.match(/\\bcontent\\s*=\\s*["']([^"']+)["']/i)?.[1]?.trim();
+    const name = tag.match(/\b(?:name|property)\s*=\s*["']([^"']+)["']/i)?.[1]?.toLowerCase();
+    const value = tag.match(/\bcontent\s*=\s*["']([^"']+)["']/i)?.[1]?.trim();
     return name === key && Boolean(value);
   });
 }
