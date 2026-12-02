@@ -110,6 +110,7 @@ export default async function handler(req,res){
     const isMultipart=String(req.headers['content-type']||'').toLowerCase().startsWith('multipart/form-data');
     if(isMultipart)await parseMultipart(req);
     const message=sanitizeMessage(req.body?.message);
+    if(!message)return res.status(400).json({success:false,error:'message is required',code:'MESSAGE_REQUIRED'});
     const enforcement=await enforceMercySoulInput({input:message,sourceService:'mercysoul-os',kind:'prompt'});
     if(enforcement.action==='block'||enforcement.action==='quarantine')return res.status(422).json({success:false,error:'This request is blocked by the MercySoul Creation & Provenance Lock.',code:'MERCYSOUL_ENFORCEMENT_BLOCKED',reason:enforcement.reason});
     if(BLOCKED.some(pattern=>pattern.test(message)))return res.status(400).json({success:false,error:'The request cannot be processed.',code:'REQUEST_BLOCKED'});
