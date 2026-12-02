@@ -13,6 +13,18 @@ const INTENT_RULES = [
   { intent: 'information', patterns: /\b(what is|how do|explain|tell me|information|status|update)\b/i },
 ];
 
+const ACTION_RULES = [
+  { action: 'send_email', patterns: /\b(send|reply to|forward)\b.*\b(email|mail)\b|\bemail\b.*\b(send|reply|forward)\b/i },
+  { action: 'send_message', patterns: /\b(send|deliver)\b.*\b(message|whatsapp|sms|dm)\b/i },
+  { action: 'publish_content', patterns: /\b(publish|post|upload|share)\b.*\b(content|announcement|social|website|page)\b/i },
+  { action: 'deploy', patterns: /\b(deploy|release|ship to production)\b/i },
+  { action: 'payment', patterns: /\b(pay|payment|charge|refund|transfer|purchase on my behalf)\b/i },
+  { action: 'delete_data', patterns: /\b(delete|remove|erase|wipe)\b/i },
+  { action: 'device_control', patterns: /\b(turn on|turn off|unlock|lock|control)\b.*\b(device|phone|light|door|alarm|speaker)\b/i },
+  { action: 'database_change', patterns: /\b(database|sql|migration|table)\b.*\b(change|update|delete|write|alter)\b/i },
+  { action: 'account_change', patterns: /\b(change|update|reset|modify)\b.*\b(account|permission|credential|password)\b/i },
+];
+
 const clampText = (value, max = MAX_TEXT) =>
   typeof value === 'string' ? value.trim().slice(0, max) : '';
 
@@ -23,9 +35,15 @@ function inferIntent(message) {
   return 'general';
 }
 
+function inferRequestedAction(message) {
+  for (const rule of ACTION_RULES) {
+    if (rule.patterns.test(message)) return rule.action;
+  }
+  return 'none';
+}
+
 function classifyRisk(intent, requestedAction) {
-  if (!SAFE_ACTIONS.has(requestedAction)) return 'consequential';
-  if (MUTATING_INTENTS.has(requestedAction)) return 'consequential';
+  if (!SAFE_ACTIONS.has(requestedAction) || MUTATING_INTENTS.has(requestedAction)) return 'consequential';
   if (intent === 'customer_support' || intent === 'sales_enquiry' || intent === 'appointment') return 'review-recommended';
   return 'low';
 }
@@ -36,7 +54,7 @@ export function buildAutomationResponse(input = {}) {
   if (!message) throw new Error('message is required');
 
   const intent = clampText(input.intent, 80).toLowerCase() || inferIntent(message);
-  const requestedAction = clampText(input.requestedAction, 80).toLowerCase() || 'none';
+  const requestedAction = clampText(input.requestedAction, 80).toLowerCase() || inferRequestedAction(message);
   const risk = classifyRisk(intent, requestedAction);
   const requiresApproval = risk === 'consequential';
   const needsReview = requiresApproval || risk === 'review-recommended';
