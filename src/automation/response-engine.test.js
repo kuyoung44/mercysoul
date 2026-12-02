@@ -14,6 +14,11 @@ test('classifies a basic information request as safe to present', () => {
   assert.equal(result.externalMutation, false);
 });
 
+test('caller-supplied intent cannot downgrade message risk', () => {
+  const result = buildAutomationResponse({ message: 'What is the price for a website?', intent: 'general' });
+  assert.equal(result.status, 'review-recommended');
+});
+
 test('routes a sales enquiry for human review', () => {
   const result = buildAutomationResponse({ message: 'What is the price for a website?' });
   assert.equal(result.intent, 'sales_enquiry');
