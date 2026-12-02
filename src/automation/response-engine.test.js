@@ -16,7 +16,18 @@ test('classifies a basic information request as safe to present', () => {
 
 test('caller-supplied intent cannot downgrade message risk', () => {
   const result = buildAutomationResponse({ message: 'What is the price for a website?', intent: 'general' });
+  assert.equal(result.intent, 'general');
   assert.equal(result.status, 'review-recommended');
+});
+
+test('caller-supplied safe action cannot downgrade a detected send request', () => {
+  const result = buildAutomationResponse({
+    message: 'Please send this email to the customer',
+    requestedAction: 'read',
+  });
+  assert.equal(result.requestedAction, 'send_email');
+  assert.equal(result.status, 'approval-required');
+  assert.equal(result.requiresApproval, true);
 });
 
 test('routes a sales enquiry for human review', () => {
