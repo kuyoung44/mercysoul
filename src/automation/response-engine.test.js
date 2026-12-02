@@ -31,6 +31,12 @@ test('requires scoped approval for sending an email', () => {
   assert.equal(result.executionPerformed, false);
 });
 
+test('infers a consequential action from a natural-language send request', () => {
+  const result = buildAutomationResponse({ message: 'Please send this email to the customer' });
+  assert.equal(result.status, 'approval-required');
+  assert.equal(result.requiresApproval, true);
+});
+
 test('fails closed for unrecognized requested actions', () => {
   const result = buildAutomationResponse({
     message: 'Run the requested workflow',
