@@ -4,6 +4,7 @@ const MUTATING_INTENTS = new Set([
   'send_message', 'send_email', 'publish_content', 'deploy',
   'database_change', 'account_change', 'payment', 'device_control', 'delete_data',
 ]);
+const SAFE_ACTIONS = new Set(['none', 'read', 'draft_response', 'classify', 'summarize']);
 
 const INTENT_RULES = [
   { intent: 'customer_support', patterns: /\b(help|support|problem|issue|not working|complaint|refund request)\b/i },
@@ -23,6 +24,7 @@ function inferIntent(message) {
 }
 
 function classifyRisk(intent, requestedAction) {
+  if (!SAFE_ACTIONS.has(requestedAction)) return 'consequential';
   if (MUTATING_INTENTS.has(requestedAction)) return 'consequential';
   if (intent === 'customer_support' || intent === 'sales_enquiry' || intent === 'appointment') return 'review-recommended';
   return 'low';
