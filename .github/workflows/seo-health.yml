@@ -1,0 +1,43 @@
+name: MercySoul SEO Health Monitor
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 8 * * 1"
+  push:
+    branches: [main]
+    paths:
+      - "public/sitemap.xml"
+      - "public/robots.txt"
+      - "public/portfolio.html"
+      - "scripts/seo-audit.mjs"
+      - ".github/workflows/seo-health.yml"
+  pull_request:
+    paths:
+      - "public/sitemap.xml"
+      - "public/robots.txt"
+      - "public/portfolio.html"
+      - "scripts/seo-audit.mjs"
+      - ".github/workflows/seo-health.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mercysoul-seo-health-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Crawl and metadata audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Audit robots, sitemap and page metadata
+        run: node scripts/seo-audit.mjs
