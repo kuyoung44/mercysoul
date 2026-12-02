@@ -52,6 +52,11 @@ Before this module is connected to further live services:
 - Add end-to-end tests in a non-production environment.
 - Keep production rollout and database migrations behind separate explicit approval.
 
+
+## Preview verification note
+
+The feature-branch Vercel build completed successfully. A live GET request to the Vision Brain chat function returned `FUNCTION_INVOCATION_FAILED` because the Preview environment is missing the required `GEMINI_API_KEY` configuration. The runtime log identifies this configuration dependency before the handler is invoked. No secret was requested, exposed, or changed. End-to-end chat verification remains blocked until the project owner configures the required Preview environment variables in Vercel.
+
 ## Verification
 
 Run the repository test command (\`npm test\`) and syntax checks (\`npm run check\`) in a compatible Node.js environment. A successful source commit or preview build alone does not establish live automation capability.
