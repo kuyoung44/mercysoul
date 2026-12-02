@@ -31,6 +31,15 @@ test('requires scoped approval for sending an email', () => {
   assert.equal(result.executionPerformed, false);
 });
 
+test('fails closed for unrecognized requested actions', () => {
+  const result = buildAutomationResponse({
+    message: 'Run the requested workflow',
+    requestedAction: 'send_whatsapp_message',
+  });
+  assert.equal(result.status, 'approval-required');
+  assert.equal(result.requiresApproval, true);
+});
+
 test('does not permit execution in generated plans', () => {
   const plan = createAutomationPlan({ message: 'Publish this announcement', requestedAction: 'publish_content' });
   assert.equal(plan.status, 'awaiting-approval');
