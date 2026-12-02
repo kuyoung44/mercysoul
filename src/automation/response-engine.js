@@ -55,7 +55,12 @@ export function buildAutomationResponse(input = {}) {
 
   const detectedIntent = inferIntent(message);
   const intent = clampText(input.intent, 80).toLowerCase() || detectedIntent;
-  const requestedAction = clampText(input.requestedAction, 80).toLowerCase() || inferRequestedAction(message);
+  const inferredAction = inferRequestedAction(message);
+  const suppliedAction = clampText(input.requestedAction, 80).toLowerCase();
+  // Caller metadata may make classification stricter, never safer than the message itself.
+  const requestedAction = inferredAction !== 'none' && SAFE_ACTIONS.has(suppliedAction)
+    ? inferredAction
+    : suppliedAction || inferredAction;
   const risk = classifyRisk(detectedIntent, requestedAction);
   const requiresApproval = risk === 'consequential';
   const needsReview = requiresApproval || risk === 'review-recommended';
@@ -64,6 +69,7 @@ export function buildAutomationResponse(input = {}) {
     responseId: clampText(input.responseId, 120) || null,
     status: requiresApproval ? 'approval-required' : needsReview ? 'review-recommended' : 'draft-ready',
     intent,
+    requestedAction,
     risk,
     requiresApproval,
     humanReviewRecommended: needsReview,
