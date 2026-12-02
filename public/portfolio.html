@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080807">
+  <title>MercySoul Dominion | Creative Technology &amp; AI Portfolio</title>
+  <meta name="description" content="The official portfolio of MercySoul Dominion, an independent Nigerian creative technology and AI initiative founded by Anuoluwapo Adeoye in Oyan, Osun State.">
+  <meta name="author" content="Anuoluwapo Adeoye">
+  <link rel="canonical" href="https://mercysoul.vercel.app/portfolio.html">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="MercySoul Dominion — Where Imagination Becomes Sacred Strategy">
+  <meta property="og:description" content="Independent creative technology, responsible AI, software engineering and digital creation. Built in Nigeria for the world.">
+  <meta property="og:url" content="https://mercysoul.vercel.app/portfolio.html">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="MercySoul Dominion | Official Portfolio">
+  <meta name="twitter:description" content="Built in Oyan, Osun State, Nigeria. Created for the world.">
+  <script type="application/ld+json">
+  {
+    "@context":"https://schema.org",
+    "@type":"Organization",
+    "name":"MercySoul Dominion",
+    "url":"https://mercysoul.vercel.app/",
+    "description":"An independent Nigerian creative technology and AI initiative building useful intelligence, digital products, websites and automation.",
+    "founder":{"@type":"Person","name":"Anuoluwapo Adeoye","jobTitle":"Founder and Software Engineer","sameAs":["https://www.linkedin.com/in/anuoluwapo-adeoye-0a7202440/"]},
+    "address":{"@type":"PostalAddress","addressLocality":"Oyan","addressRegion":"Osun State","addressCountry":"NG"},
+    "sameAs":["https://github.com/kuyoung44/mercysoul","https://www.facebook.com/Mercysouldominion/","https://www.instagram.com/44ms16/"]
+  }
+  </script>
+  <style>
+    :root{color-scheme:dark;--bg:#080807;--panel:#11110f;--panel2:#171610;--gold:#e8c65a;--gold2:#b99536;--cream:#f4f0e5;--muted:#b6b09f;--line:rgba(232,198,90,.23);--max:1160px}
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:86px}
+    body{margin:0;background:radial-gradient(ellipse at 76% 0%,#29210d 0,transparent 32rem),var(--bg);color:var(--cream);font:16px/1.7 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    a{color:inherit}
+    .shell{width:min(var(--max),calc(100% - 44px));margin:auto}
+    .topbar{position:sticky;top:0;z-index:20;background:rgba(8,8,7,.88);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+    .nav{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:22px}
+    .brand{display:flex;align-items:center;gap:12px;text-decoration:none;font-size:.8rem;font-weight:850;letter-spacing:.16em}
+    .sigil{width:35px;height:35px;border:1px solid var(--gold);border-radius:50%;display:grid;place-items:center;color:var(--gold);font-family:Georgia,serif;font-size:20px;box-shadow:0 0 24px #e8c65a1c}
+    .navlinks{display:flex;align-items:center;gap:21px;flex-wrap:wrap}
+    .navlinks a{font-size:.82rem;color:var(--muted);text-decoration:none;transition:color .2s}
+    .navlinks a:hover,.navlinks a:focus-visible{color:var(--gold)}
+    .nav-cta,.button{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:11px 17px;border:1px solid var(--gold);border-radius:3px;text-decoration:none;font-weight:750;font-size:.85rem;transition:transform .2s,background .2s}
+    .nav-cta,.button.primary{background:var(--gold);color:#111}
+    .button.secondary{color:var(--gold);background:transparent}
+    .nav-cta:hover,.button:hover{transform:translateY(-2px)}
+    .hero{position:relative;overflow:hidden;padding:100px 0 86px;border-bottom:1px solid var(--line)}
+    .hero:after{content:"44";position:absolute;right:-.02em;top:-.28em;font:clamp(18rem,48vw,42rem)/1 Georgia,serif;color:rgba(232,198,90,.035);pointer-events:none}
+    .eyebrow{display:flex;align-items:center;gap:11px;color:var(--gold);font-size:.7rem;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
+    .eyebrow:before{content:"";width:28px;height:1px;background:var(--gold)}
+    h1,h2,h3,p{margin-top:0}
+    h1{position:relative;z-index:1;max-width:900px;margin:22px 0;font:500 clamp(3.1rem,8vw,7.1rem)/.98 Georgia,"Times New Roman",serif;letter-spacing:-.055em}
+    h1 em{color:var(--gold);font-style:normal}
+    .hero-copy{position:relative;z-index:1;max-width:670px;color:#c9c3b4;font-size:clamp(1.05rem,2vw,1.24rem)}
+    .hero-actions{position:relative;z-index:1;display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+    .origin{position:relative;z-index:1;margin-top:55px;color:#918a78;font-size:.72rem;letter-spacing:.18em;text-transform:uppercase}
+    .section{padding:88px 0;border-bottom:1px solid var(--line)}
+    .section-head{display:flex;justify-content:space-between;align-items:end;gap:28px;margin-bottom:34px}
+    .section-head h2{max-width:620px;margin:13px 0 0;font:500 clamp(2.1rem,5vw,3.8rem)/1.06 Georgia,serif;letter-spacing:-.035em}
+    .section-head p{max-width:390px;margin:0;color:var(--muted);font-size:.93rem}
+    .grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:15px}
+    .card{position:relative;overflow:hidden;padding:25px;border:1px solid var(--line);background:linear-gradient(145deg,rgba(26,25,20,.96),rgba(13,13,11,.96));min-width:0}
+    .card:before{content:"";position:absolute;inset:0 auto auto 0;width:42px;height:1px;background:var(--gold)}
+    .span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-8{grid-column:span 8}.span-12{grid-column:span 12}
+    .index{color:var(--gold2);font-size:.72rem;letter-spacing:.16em;font-weight:800}
+    .card h3{margin:18px 0 10px;font:500 1.55rem/1.15 Georgia,serif;color:var(--cream)}
+    .card p{margin:0;color:var(--muted);font-size:.91rem}
+    .card .tag{display:inline-block;margin-top:20px;color:var(--gold);font-size:.68rem;letter-spacing:.15em;text-transform:uppercase}
+    .card-link{display:inline-block;margin-top:20px;color:var(--gold);font-size:.82rem;text-decoration:none;border-bottom:1px solid var(--gold2);padding-bottom:3px}
+    .manifesto{padding:38px;background:linear-gradient(120deg,#211b0b,#10100d 70%);border:1px solid var(--line)}
+    .manifesto blockquote{margin:0;font:500 clamp(1.8rem,4vw,3.2rem)/1.2 Georgia,serif;letter-spacing:-.025em}
+    .manifesto blockquote span{color:var(--gold)}
+    .manifesto p{margin:22px 0 0;color:var(--muted);max-width:720px}
+    .principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+    .principle{padding:19px;border:1px solid var(--line);background:#0e0e0c}
+    .principle b{display:block;color:var(--gold);font-size:.73rem;letter-spacing:.13em}
+    .principle p{margin:9px 0 0;color:var(--muted);font-size:.84rem}
+    .founder{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px;align-items:center}
+    .portrait{min-height:330px;display:grid;place-items:center;border:1px solid var(--line);background:radial-gradient(circle at 50% 42%,#5b471a 0,#201a0c 23%,#0b0b09 67%);position:relative}
+    .portrait:before,.portrait:after{content:"";position:absolute;border:1px solid rgba(232,198,90,.28);border-radius:50%;width:210px;height:210px}
+    .portrait:after{width:260px;height:260px}
+    .portrait-mark{position:relative;z-index:1;color:var(--gold);font:100px/1 Georgia,serif;text-shadow:0 0 35px #e8c65a44}
+    .founder h2{font:500 clamp(2.4rem,5vw,4.1rem)/1.05 Georgia,serif;margin:14px 0}
+    .founder p{color:var(--muted)}
+    .founder .role{color:var(--gold);font-size:.8rem;letter-spacing:.12em;text-transform:uppercase}
+    .note{padding:16px 18px;border-left:2px solid var(--gold);background:#11110e;color:#c5bead;font-size:.85rem}
+    .contact{display:grid;grid-template-columns:1fr auto;align-items:center;gap:30px;padding:38px;border:1px solid var(--gold2);background:linear-gradient(120deg,#211b0b,#0e0e0c 75%)}
+    .contact h2{font:500 clamp(2.1rem,4.5vw,3.6rem)/1.05 Georgia,serif;margin:12px 0}
+    .contact p{max-width:620px;color:var(--muted);margin:0}
+    footer{padding:35px 0 45px;color:#8f8877;font-size:.78rem}
+    .footer-row{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+    .footer-row strong{color:var(--gold);letter-spacing:.13em}
+    @media(max-width:850px){.navlinks{gap:12px}.navlinks a:nth-child(2),.navlinks a:nth-child(4){display:none}.span-4{grid-column:span 6}.principles{grid-template-columns:repeat(2,minmax(0,1fr))}.founder{grid-template-columns:1fr 1fr}}
+    @media(max-width:620px){.shell{width:min(100% - 30px,var(--max))}.nav{min-height:68px}.brand{font-size:.68rem}.navlinks{gap:9px}.navlinks a{font-size:.72rem}.nav-cta{padding:9px 11px;font-size:.73rem}.hero{padding:75px 0 58px}.hero:after{top:20%;right:-.12em}.section{padding:62px 0}.section-head{display:block}.section-head p{margin-top:16px}.span-4,.span-6,.span-8{grid-column:span 12}.principles{grid-template-columns:1fr 1fr}.founder{grid-template-columns:1fr;gap:25px}.portrait{min-height:230px}.contact{grid-template-columns:1fr;padding:25px}.origin{font-size:.62rem;letter-spacing:.12em}}
+    @media(max-width:370px){.navlinks a:nth-child(3){display:none}.principles{grid-template-columns:1fr}.hero-actions .button{width:100%}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <nav class="nav shell" aria-label="Main navigation">
+      <a class="brand" href="/"><span class="sigil" aria-hidden="true">M</span><span>MERCYSOUL<br>DOMINION</span></a>
+      <div class="navlinks">
+        <a href="#about">About</a><a href="#work">Our work</a><a href="#principles">Principles</a><a href="#founder">Founder</a>
+      </div>
+      <a class="nav-cta" href="#contact">Let’s connect <span aria-hidden="true">↗</span></a>
+    </nav>
+  </div>
+
+  <main>
+    <header class="hero shell">
+      <div class="eyebrow">Independent creative technology · Oyan, Nigeria</div>
+      <h1>Where imagination<br>becomes <em>sacred strategy.</em></h1>
+      <p class="hero-copy">We turn ideas into thoughtful digital experiences, useful software and creative possibilities. MercySoul Dominion is an independent Nigerian initiative building with intelligence, integrity and a global outlook.</p>
+      <div class="hero-actions">
+        <a class="button primary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
+        <a class="button secondary" href="https://wa.me/2348135278110" target="_blank" rel="noopener noreferrer">Start a conversation <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="origin">OYAN · OSUN STATE · NIGERIA <span aria-hidden="true">/</span> BUILT FOR THE WORLD <span aria-hidden="true">/</span> ÀṢẸ</div>
+    </header>
+
+    <section class="section" id="about">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">The house</div><h2>An independent house for ideas, intelligence and creation.</h2></div>
+          <p>MercySoul Dominion is the parent identity connecting software engineering, AI-assisted creativity, digital services and practical technology experiments.</p>
+        </div>
+        <div class="manifesto">
+          <blockquote>Let light guide your vision. Let wisdom guide your decisions. Let character govern your power. <span>Let service define your legacy.</span></blockquote>
+          <p>Our ambition is international. Our roots are in Oyan, Osun State, Nigeria. We believe useful technology should be understandable, accessible and built with respect for people.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="work">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">Selected work &amp; initiatives</div><h2>Ideas moving toward useful things.</h2></div>
+          <p>Our portfolio distinguishes active engineering, developing initiatives and service areas. We publish progress honestly—without presenting a prototype as a finished product.</p>
+        </div>
+        <div class="grid">
+          <article class="card span-6">
+            <span class="index">01 / INTELLIGENCE</span><h3>MercySoul Vision Brain</h3>
+            <p>An intelligence and creative initiative exploring how ideas can become structured thinking, creative direction, research and practical next steps.</p>
+            <span class="tag">Research · Creative intelligence · Planning</span>
+            <a class="card-link" href="https://mercy-vision.vercel.app" target="_blank" rel="noopener noreferrer">Explore Vision Brain ↗</a>
+          </article>
+          <article class="card span-6">
+            <span class="index">02 / SOFTWARE ENGINEERING</span><h3>MercySoul OS</h3>
+            <p>A JavaScript orchestration and governance codebase focused on command routing, provider workflows, server-side authorization boundaries and verification.</p>
+            <span class="tag">Engineering · Orchestration · Governance</span>
+            <a class="card-link" href="https://github.com/kuyoung44/mercysoul" target="_blank" rel="noopener noreferrer">View source repository ↗</a>
+          </article>
+          <article class="card span-4">
+            <span class="index">03 / DIGITAL BUILDING</span><h3>Build Flash</h3>
+            <p>A web-building initiative focused on helping ideas and small businesses establish a clear digital presence.</p>
+            <span class="tag">Websites · Landing pages</span>
+            <a class="card-link" href="https://mercy-build-flash.vercel.app" target="_blank" rel="noopener noreferrer">Visit project ↗</a>
+          </article>
+          <article class="card span-4">
+            <span class="index">04 / CREATIVE TECHNOLOGY</span><h3>MercySoul Art</h3>
+            <p>Exploration of AI-assisted visual creation, symbolic artwork and creative identity systems.</p>
+            <span class="tag">Digital art · Visual concepts</span>
+            <a class="card-link" href="https://github.com/kuyoung44/mercysoul-art" target="_blank" rel="noopener noreferrer">View art project ↗</a>
+          </article>
+          <article class="card span-4">
+            <span class="index">05 / INFORMATION</span><h3>News Gate</h3>
+            <p>A digital information project exploring accessible ways to discover and organize current topics.</p>
+            <span class="tag">Information · Discovery</span>
+            <a class="card-link" href="https://mercy-news.vercel.app" target="_blank" rel="noopener noreferrer">Visit project ↗</a>
+          </article>
+        </div>
+        <p class="note" style="margin-top:16px">Project links are provided as ecosystem references. Availability, feature maturity, integrations and delivery scope may change; each capability should be checked at its destination before relying on it.</p>
+      </div>
+    </section>
+
+    <section class="section" id="services">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">Capabilities &amp; services</div><h2>Technology with a human purpose.</h2></div>
+          <p>We welcome scoped conversations about practical digital needs. Every engagement begins with the problem, the desired outcome and an honest assessment of what can be delivered.</p>
+        </div>
+        <div class="grid">
+          <article class="card span-4"><span class="index">A</span><h3>Web design &amp; development</h3><p>Responsive websites, landing pages and digital experiences for independent businesses, creators and projects.</p></article>
+          <article class="card span-4"><span class="index">B</span><h3>AI assistants &amp; integration</h3><p>AI-powered support experiences and workflow concepts, scoped around real user needs and available integrations.</p></article>
+          <article class="card span-4"><span class="index">C</span><h3>Automation &amp; systems</h3><p>Workflow mapping, safe automation design and approval-aware software processes.</p></article>
+          <article class="card span-6"><span class="index">D</span><h3>Creative direction &amp; digital identity</h3><p>Visual concepts, brand direction and AI-assisted creative exploration for people and organizations.</p></article>
+          <article class="card span-6"><span class="index">E</span><h3>AI evaluation &amp; responsible engineering</h3><p>Structured reviews of AI behavior, evidence, privacy, authorization and operational safeguards.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="principles">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">Our foundation</div><h2>Seven principles. One standard of character.</h2></div>
+          <p>These principles guide how we create, collaborate and make decisions. They are values—not claims of authority over others or guarantees of outcomes.</p>
+        </div>
+        <div class="principles">
+          <div class="principle"><b>01 · LIGHT</b><p>Seek truth, clarity and the next practical step.</p></div>
+          <div class="principle"><b>02 · PRINCIPLE</b><p>Let integrity, discipline and good character guide ambition.</p></div>
+          <div class="principle"><b>03 · CREATION</b><p>Turn vision into useful art, services and working systems.</p></div>
+          <div class="principle"><b>04 · MERCY</b><p>Serve with compassion while respecting dignity and boundaries.</p></div>
+          <div class="principle"><b>05 · SOVEREIGNTY</b><p>Protect identity, resources, privacy and the work we build.</p></div>
+          <div class="principle"><b>06 · ABUNDANCE</b><p>Create sustainable value through honest work.</p></div>
+          <div class="principle"><b>07 · LEGACY</b><p>Build knowledge and tools that remain useful to others.</p></div>
+        </div>
+        <p class="note" style="margin-top:16px"><em>Fi Ìlànà gbé mi ró</em> — Let principle and discipline uphold me. Àṣẹ.</p>
+      </div>
+    </section>
+
+    <section class="section" id="founder">
+      <div class="shell founder">
+        <div class="portrait" role="img" aria-label="Abstract gold MercySoul founder emblem"><div class="portrait-mark">M</div></div>
+        <div>
+          <div class="eyebrow">Founder &amp; builder</div>
+          <h2>Anuoluwapo Adeoye</h2>
+          <div class="role">Founder &amp; Software Engineer</div>
+          <p>Building MercySoul Dominion as an independent creative technology and AI initiative from Oyan, Osun State, Nigeria. The work brings together software engineering, responsible AI exploration, digital creativity and a long-term commitment to useful systems.</p>
+          <p class="muted">Founder-led development. Clear claims. Evidence before promises.</p>
+          <div class="hero-actions">
+            <a class="button secondary" href="/founder/anuoluwapo-adeoye.html">Founder biography ↗</a>
+            <a class="button secondary" href="https://www.linkedin.com/in/anuoluwapo-adeoye-0a7202440/" target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+            <a class="button secondary" href="https://github.com/kuyoung44" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="vision">
+      <div class="shell">
+        <div class="section-head">
+          <div><div class="eyebrow">Long-term direction</div><h2>Born local. Designed to contribute globally.</h2></div>
+          <p>Our long-term ambition is to grow a trusted creative technology house that makes useful digital tools more accessible to creators and small businesses.</p>
+        </div>
+        <div class="grid">
+          <div class="card span-6"><span class="index">VISION 2030 / AMBITION</span><h3>A million creators reached</h3><p>Aspirational reach target, dependent on product readiness, adoption, partnerships and measurable impact—not a current user count.</p></div>
+          <div class="card span-6"><span class="index">VISION 2030 / AMBITION</span><h3>One hundred thousand businesses supported</h3><p>A long-term goal for practical digital support, subject to sustainable delivery capacity and verified outcomes—not a completed result.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="shell">
+        <div class="contact">
+          <div><div class="eyebrow">Partnerships · Projects · Opportunities</div><h2>Let’s build something that matters.</h2><p>For project enquiries, collaboration, sponsorship, investment conversations or opportunities to support independent Nigerian technology creation, start a conversation with MercySoul Dominion.</p></div>
+          <div class="hero-actions"><a class="button primary" href="https://wa.me/2348135278110" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a class="button secondary" href="mailto:llordroyc5@gmail.com">Email ↗</a></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="shell">
+    <div class="footer-row"><strong>MERCYSOUL DOMINION · 44MS16</strong><span>Oyan, Osun State, Nigeria · Built with purpose · © 2026</span></div>
+    <div class="footer-row" style="margin-top:12px"><span>Where imagination becomes sacred strategy.</span><span><a href="/">Main platform</a> · <a href="https://github.com/kuyoung44/mercysoul">Open source record</a></span></div>
+  </footer>
+</body>
+</html>
