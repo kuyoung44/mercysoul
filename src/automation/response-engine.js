@@ -53,9 +53,10 @@ export function buildAutomationResponse(input = {}) {
   const message = clampText(input.message);
   if (!message) throw new Error('message is required');
 
-  const intent = clampText(input.intent, 80).toLowerCase() || inferIntent(message);
+  const detectedIntent = inferIntent(message);
+  const intent = clampText(input.intent, 80).toLowerCase() || detectedIntent;
   const requestedAction = clampText(input.requestedAction, 80).toLowerCase() || inferRequestedAction(message);
-  const risk = classifyRisk(intent, requestedAction);
+  const risk = classifyRisk(detectedIntent, requestedAction);
   const requiresApproval = risk === 'consequential';
   const needsReview = requiresApproval || risk === 'review-recommended';
 
