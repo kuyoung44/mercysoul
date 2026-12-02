@@ -6,6 +6,7 @@ import { sanitizeMessage } from '../middleware/input.js';
 import { handleApiError } from '../middleware/errorHandler.js';
 import { requestLogging } from '../middleware/requestLogging.js';
 import { enforceMercySoulInput } from '../lib/mercy-enforcement.js';
+import { createAutomationPlan } from '../src/automation/response-engine.js';
 
 export const config = { api: { bodyParser: false } };
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
@@ -109,10 +110,22 @@ export default async function handler(req,res){
     const isMultipart=String(req.headers['content-type']||'').toLowerCase().startsWith('multipart/form-data');
     if(isMultipart)await parseMultipart(req);
     const message=sanitizeMessage(req.body?.message);
+    if(!message)return res.status(400).json({success:false,error:'message is required',code:'MESSAGE_REQUIRED'});
     const enforcement=await enforceMercySoulInput({input:message,sourceService:'mercysoul-os',kind:'prompt'});
     if(enforcement.action==='block'||enforcement.action==='quarantine')return res.status(422).json({success:false,error:'This request is blocked by the MercySoul Creation & Provenance Lock.',code:'MERCYSOUL_ENFORCEMENT_BLOCKED',reason:enforcement.reason});
     if(BLOCKED.some(pattern=>pattern.test(message)))return res.status(400).json({success:false,error:'The request cannot be processed.',code:'REQUEST_BLOCKED'});
-    if(PRICE_PATTERN.test(message)||SERVICE_PATTERN.test(message))return res.status(200).json({success:true,data:{reply:`${PRICE_LIST}\\n\\nFor orders, please click the gold 'Chat on WhatsApp' button below.\\n\\nAṣẹ.`,concierge:true}});
+    const automationPlan=createAutomationPlan({message,responseId:requestId,source:'vision-brain-chat'});
+    const automation=automationPlan.response;
+    if(automation.requiresApproval){
+      const action=automation.requestedAction.replaceAll('_',' ');
+      return res.status(200).json({success:true,data:{
+        reply:ensureAse(`I can help prepare this, but I cannot ${action} or carry out an external action from this chat. No action has been taken. I can prepare a draft for your review instead.`),
+        concierge:true,
+        automation,
+        automationPlan,
+      }});
+    }
+    if(PRICE_PATTERN.test(message)||SERVICE_PATTERN.test(message))return res.status(200).json({success:true,data:{reply:`${PRICE_LIST}\\n\\nFor orders, please click the gold 'Chat on WhatsApp' button below.\\n\\nAṣẹ.`,concierge:true,automation,automationPlan}});
     const uploadedFile=req.file;
     const parts=[{text:message}];
     if(uploadedFile)parts.push({inline_data:{mime_type:'application/pdf',data:uploadedFile.buffer.toString('base64')}});
@@ -120,10 +133,10 @@ export default async function handler(req,res){
     const data=await response?.json().catch(()=>({}));
     if(!response?.ok){
       console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_failure',requestId,status:response?.status||0,models:[appConfig.GEMINI_MODEL,process.env.GEMINI_FALLBACK_MODEL||'gemini-2.5-flash'],providerError:String(data?.error?.message||'').slice(0,500)}));
-      return res.status(200).json({success:true,data:{reply:'The Vision Brain is temporarily busy. I have switched to the backup AI route; please try again shortly.',fallback:true}});
+      return res.status(200).json({success:true,data:{reply:'The Vision Brain is temporarily busy. I have switched to the backup AI route; please try again shortly.',fallback:true,automation,automationPlan}});
     }
     const text=data?.candidates?.[0]?.content?.parts?.map(p=>p?.text||'').join(' ').trim()||'';
-    return res.status(200).json({success:true,data:{reply:ensureAse(text),concierge:true}});
+    return res.status(200).json({success:true,data:{reply:ensureAse(text),concierge:true,automation,automationPlan}});
   }catch(error){
     if(error?.code==='LIMIT_FILE_SIZE'){error.statusCode=413;error.code='PDF_TOO_LARGE';error.publicMessage='PDF is too large. Maximum size is 50 MB.';}
     else if(error?.code==='LIMIT_FILE_COUNT'||error?.code==='LIMIT_UNEXPECTED_FILE'){error.statusCode=400;error.code='INVALID_FILE_COUNT';error.publicMessage='Please upload one PDF file only.';}
