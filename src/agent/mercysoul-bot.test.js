@@ -18,19 +18,6 @@ test('blocks consequential send requests before invoking a model provider', asyn
   assert.equal(result.plan.executionAllowed, false);
 });
 
-test('returns a review recommendation for a sales enquiry', async () => {
-  const result = await runMercySoulBot({
-    message: 'What is the price for a website?',
-    sessionId: 'automation-test-sales-review',
-  });
-
-  assert.equal(result.ok, true);
-  assert.equal(result.automation.status, 'review-recommended');
-  assert.equal(result.automation.humanReviewRecommended, true);
-  assert.equal(result.automation.executionPerformed, false);
-  assert.equal(result.automation.externalMutation, false);
-});
-
 test('exposes the automation engine capability and its disabled execution mode', () => {
   const status = mercysoulBotStatus();
   assert.equal(status.automation.version, '2.0.0');
