@@ -57,8 +57,8 @@ export async function handleWhatsAppWebhook(req, res) {
     return res.sendStatus(403);
   }
 
-  const rawBody = JSON.stringify(req.body || {});
-  if (!verifyWhatsAppSignature(rawBody, req.get('x-hub-signature-256'))) return res.sendStatus(403);
+  const rawBody = req.rawBody;
+  if (!Buffer.isBuffer(rawBody) || !verifyWhatsAppSignature(rawBody, req.get('x-hub-signature-256'))) return res.sendStatus(403);
   if (req.body?.object !== 'whatsapp_business_account') return res.sendStatus(404);
 
   res.sendStatus(200);
