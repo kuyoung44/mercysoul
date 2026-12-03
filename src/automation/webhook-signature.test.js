@@ -27,3 +27,12 @@ test('both webhook handlers reject invalid signatures', () => {
   assert.equal(verifyWhatsAppSignature(payload, undefined, secret), false);
   assert.equal(verifyFacebookSignature(payload, undefined, secret), false);
 });
+
+test('signature verification uses the exact original request bytes', () => {
+  const rawPayload = Buffer.from('{\n  "object": "page", "entry": []\n}');
+  const rawSignature = 'sha256=' + crypto.createHmac('sha256', secret).update(rawPayload).digest('hex');
+  assert.equal(verifyWhatsAppSignature(rawPayload, rawSignature, secret), true);
+  assert.equal(verifyFacebookSignature(rawPayload, rawSignature, secret), true);
+  assert.equal(verifyWhatsAppSignature(JSON.stringify(JSON.parse(rawPayload)), rawSignature, secret), false);
+  assert.equal(verifyFacebookSignature(JSON.stringify(JSON.parse(rawPayload)), rawSignature, secret), false);
+});
