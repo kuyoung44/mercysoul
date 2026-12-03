@@ -69,7 +69,7 @@ export async function handleFacebookWebhook(req, res) {
     return res.sendStatus(403);
   }
 
-  if (!verifyFacebookSignature(JSON.stringify(req.body || {}), req.get('x-hub-signature-256'))) return res.sendStatus(403);
+  if (!Buffer.isBuffer(req.rawBody) || !verifyFacebookSignature(req.rawBody, req.get('x-hub-signature-256'))) return res.sendStatus(403);
   if (req.body?.object !== 'page') return res.sendStatus(404);
 
   res.sendStatus(200);
