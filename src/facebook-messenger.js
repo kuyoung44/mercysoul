@@ -10,7 +10,7 @@ const GEMINI_MODEL = process.env.GEMINI_MODEL;
 
 export function facebookMessengerStatus() {
   return {
-    enabled: Boolean(GRAPH_VERSION && PAGE_ACCESS_TOKEN && VERIFY_TOKEN),
+    enabled: Boolean(GRAPH_VERSION && PAGE_ACCESS_TOKEN && VERIFY_TOKEN && APP_SECRET),
     configured: {
       graphVersion: Boolean(GRAPH_VERSION),
       pageAccessToken: Boolean(PAGE_ACCESS_TOKEN),
@@ -23,10 +23,10 @@ export function facebookMessengerStatus() {
   };
 }
 
-export function verifyFacebookSignature(rawBody, signature) {
-  if (!APP_SECRET) return true;
+export function verifyFacebookSignature(rawBody, signature, appSecret = APP_SECRET) {
+  if (!appSecret) return false;
   if (!signature?.startsWith('sha256=')) return false;
-  const expected = crypto.createHmac('sha256', APP_SECRET).update(rawBody).digest('hex');
+  const expected = crypto.createHmac('sha256', appSecret).update(rawBody).digest('hex');
   const received = signature.slice(7);
   return received.length === expected.length && crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
 }
@@ -69,7 +69,7 @@ export async function handleFacebookWebhook(req, res) {
     return res.sendStatus(403);
   }
 
-  if (!verifyFacebookSignature(JSON.stringify(req.body || {}), req.get('x-hub-signature-256'))) return res.sendStatus(403);
+  if (!Buffer.isBuffer(req.rawBody) || !verifyFacebookSignature(req.rawBody, req.get('x-hub-signature-256'))) return res.sendStatus(403);
   if (req.body?.object !== 'page') return res.sendStatus(404);
 
   res.sendStatus(200);
