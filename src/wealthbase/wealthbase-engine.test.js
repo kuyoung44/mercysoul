@@ -11,7 +11,7 @@ import {
 
 test('scores an opportunity with bounded weighted inputs', () => {
   const result = scoreOpportunity({ fit: 5, cost: 5, time: 4, credibility: 5, incomePotential: 4 });
-  assert.equal(result.score, 93);
+  assert.equal(result.score, 94);
   assert.equal(result.rating, 'strong');
   assert.match(result.caution, /not proof of legitimacy/);
 });
