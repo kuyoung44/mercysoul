@@ -8,6 +8,7 @@ import { createHash, randomUUID } from 'node:crypto';
 const ROLES = new Set(['owner', 'finance_admin', 'read_only']);
 const SCOPES = new Set(['personal', 'business']);
 const SECRET_KEYS = /password|passwd|secret|token|api.?key|authorization|cookie|card.?number|cvv|cvc|bank.?account|account.?number|private.?key/i;
+const CONSUMED_APPROVALS = new Set();
 const ACTIONS = new Set([
   'send_message', 'publish', 'purchase', 'transfer_funds',
   'create_payment', 'change_account', 'deploy', 'write_production_data'
@@ -103,10 +104,11 @@ export function createSecureApproval({ actor, action, description, scope, amount
  */
 export function acknowledgeSecureApproval(request, { actor, confirm = false, now = Date.now() } = {}) {
   const safeActor = assertWealthBaseActor(actor);
-  if (!request || request.status !== 'pending_approval') throw new Error('WEALTHBASE_APPROVAL_NOT_PENDING');
+  if (!request || request.status !== 'pending_approval' || CONSUMED_APPROVALS.has(request.id)) throw new Error('WEALTHBASE_APPROVAL_NOT_PENDING');
   if (safeActor.id !== request.actorId) throw new Error('WEALTHBASE_APPROVAL_ACTOR_MISMATCH');
   if (now > request.expiresAt) return { ...request, status: 'expired', externalMutation: false };
   if (confirm !== true) return { ...request, externalMutation: false };
+  CONSUMED_APPROVALS.add(request.id);
   return {
     ...request,
     status: 'approved_for_separate_review',
