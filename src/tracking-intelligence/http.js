@@ -92,9 +92,9 @@ router.get('/summary', requireAdmin, async (req, res, next) => {
   try {
     const days = Math.min(90, Math.max(1, Number(req.query.days) || 30));
     const events = await loadEvents(days, 500);
-    if (!events) return res.json({ ok: true, ...getTrackingSnapshot({ days }) });
+    if (!events) return res.json({ ok: true, ...getTrackingSnapshot({ days }), aggregationScope: 'up to 5000 recent in-process events' });
     const snapshot = summarize(events, days);
-    return res.json({ ok: true, ...snapshot, persistence: 'supabase' });
+    return res.json({ ok: true, ...snapshot, persistence: 'supabase', aggregationScope: 'latest 500 events in selected window' });
   } catch (error) {
     return next(error);
   }
