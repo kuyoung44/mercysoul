@@ -5,6 +5,7 @@ import { config } from './config.js';
 import { requestLogging } from './middleware/requestLogging.js';
 import { healthRateLimit } from './middleware/rateLimit.js';
 import { errorHandler } from './middleware/errorHandler.js';
+import trackingRouter from './src/tracking-intelligence/http.js';
 import { osStatus, processInput } from './src/os-core.js';
 import { DOMINION_POLICY } from './src/dominion-moderation.js';
 import { constitutionStatus, evaluateConstitution, MERCYSOUL_CONSTITUTION } from './src/governance/constitution.js';
@@ -91,6 +92,8 @@ app.use((req, res, next) => {
 app.use(watchtowerMiddleware);
 app.use(instantJusticeMiddleware);
 app.use('/api', orchestratorRouter);
+app.use('/api/tracking', trackingRouter);
+app.get('/dominion-tracking', (_req, res) => res.sendFile(fileURLToPath(new URL('./public/dominion-tracking.html', import.meta.url))));
 app.get('/api/engine/status', (_req, res) => res.json({
   ok: true,
   ...controlEngineStatus(),
