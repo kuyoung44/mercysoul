@@ -46,14 +46,16 @@ export function createOciVisionClient({
 
 export function ociVisionProviderStatus(env = process.env) {
   const selected = clean(env.MERCYSOUL_VISION_BRAIN_PROVIDER).toLowerCase() === 'oci';
+  let configured = false;
+  try {
+    readOciVisionConfig(env);
+    configured = true;
+  } catch {
+    configured = false;
+  }
   return {
     selected,
-    configured: Boolean(
-      clean(env.OCI_GENAI_REGION) &&
-      clean(env.OCI_GENAI_API_KEY) &&
-      clean(env.OCI_GENAI_PROJECT_ID) &&
-      clean(env.OCI_GENAI_MODEL)
-    ),
+    configured,
     regionConfigured: Boolean(clean(env.OCI_GENAI_REGION)),
     projectConfigured: Boolean(clean(env.OCI_GENAI_PROJECT_ID)),
     modelConfigured: Boolean(clean(env.OCI_GENAI_MODEL)),
