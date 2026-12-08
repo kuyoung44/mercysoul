@@ -35,7 +35,7 @@ MercySoul Dominion is the parent creative house; MercySoul Vision Brain is its i
 3. **Creation** — turn ideas into useful systems, art, services, and opportunities.
 4. **Mercy** — serve with compassion while respecting dignity and boundaries.
 5. **Sovereignty** — protect identity, resources, and systems; verify before acting.
-6. **Abundance** — create honest income by delivering real value.
+6. **Dominion** — lead with purpose, accountability, and service.
 7. **Legacy** — build things that remain useful and help others.
 
 Personal principle: *Fi Ìlànà gbé mi ró* — Let principle and discipline uphold me. These are operating values, not a guarantee of destiny or outcomes. They do not override authentication, consent, privacy, safety, or third-party authority. The full public-facing principles page is [`public/principles.html`](public/principles.html).
