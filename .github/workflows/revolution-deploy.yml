@@ -1,5 +1,5 @@
 name: MercySoul Revolution Deploy
-# Production releases are human-dispatched and explicitly confirmed.
+# Production releases require an explicit manual confirmation.
 
 on:
   push:
@@ -9,10 +9,10 @@ on:
   workflow_dispatch:
     inputs:
       confirm_production:
-        description: "Confirm production deployment by selecting true."
+        description: "Type DEPLOY to authorize the production deployment."
         required: true
-        type: boolean
-        default: false
+        type: string
+        default: "NO"
 
 permissions:
   contents: read
@@ -80,20 +80,26 @@ jobs:
     name: Human-confirmed production deploy
     runs-on: ubuntu-latest
     needs: [security, test]
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.security.result == 'success' && needs.test.result == 'success'
-    env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && needs.security.result == 'success' && needs.test.result == 'success' }}
     steps:
       - name: Checkout repository
-        if: github.event.inputs.confirm_production == 'true' && env.VERCEL_TOKEN != ''
         uses: actions/checkout@v4
 
-      - name: Deploy to Vercel production
-        if: ${{ env.VERCEL_TOKEN != '' }}
-        run: npx vercel --prod --yes --token "$VERCEL_TOKEN"
-
-      - name: Skip deployment when credentials are absent
-        if: github.event.inputs.confirm_production != 'true' || env.VERCEL_TOKEN == ''
-        run: echo "Production deployment was not run because VERCEL_TOKEN is not configured."
+      - name: Confirm and deploy to Vercel production
+        env:
+          CONFIRM_PRODUCTION: ${{ github.event.inputs.confirm_production }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ "$CONFIRM_PRODUCTION" != "DEPLOY" ]]; then
+            echo "Deployment blocked: type DEPLOY in the manual workflow input to confirm."
+            exit 1
+          fi
+          if [[ -z "$VERCEL_TOKEN" ]]; then
+            echo "Deployment blocked: VERCEL_TOKEN is not configured."
+            exit 1
+          fi
+          npx vercel --prod --yes --token "$VERCEL_TOKEN"
