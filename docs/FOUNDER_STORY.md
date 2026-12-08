@@ -1,10 +1,22 @@
-# MercySoul Dominion — Founder Story
+# Anuoluwapo Adeoye — Founder of MercySoul Dominion
+
+**Professional identity:** Founder & Software Engineer  
+**Organization:** MercySoul Dominion  
+**Classification:** Independent Nigerian creative technology and responsible AI initiative  
+**Origin:** Oyan, Osun State, Nigeria  
+**Flagship intelligence initiative:** MercySoul Vision Brain
+
+## Founder statement
+
+Anuoluwapo Adeoye is the founder and software engineer building MercySoul Dominion, an independent, founder-led creative technology and responsible AI initiative originating in Oyan, Osun State, Nigeria.
+
+MercySoul Dominion is being developed as an ecosystem spanning AI, software engineering, creative intelligence, workflow automation, and digital innovation. MercySoul Vision Brain is its flagship intelligence initiative.
+
+The initiative is independently founded and developed. This description does not claim CAC registration, incorporation, trademark registration, external endorsement, or capabilities that have not been demonstrated.
 
 ## Building from Oyan
 
 MercySoul Dominion is being built from Oyan, Osun State, Nigeria—through ideas, engineering, a smartphone, internet access, AI tools, persistence, and a belief that meaningful technology can emerge from anywhere.
-
-The initiative is developing an ecosystem spanning AI, software engineering, creative intelligence, workflow automation, and digital innovation.
 
 Its core engineering principle is:
 
@@ -17,31 +29,31 @@ Intelligence should be useful. Creativity should create value. Technology should
 MercySoul Dominion  
 *Where Imagination Becomes Sacred Strategy.*
 
+## Standard public founder biography
+
+Anuoluwapo Adeoye is a Nigerian founder and software engineer building MercySoul Dominion, an independent creative technology and responsible AI initiative founded in Oyan, Osun State, Nigeria. Its flagship intelligence initiative, MercySoul Vision Brain, explores practical ways to turn ideas into structured creative direction and useful digital solutions. The work is independently developed and its progress is documented through code, tests, and demonstrable projects.
+
 ## Social post draft
 
-I am building MercySoul Dominion from Oyan, Osun State, Nigeria.
+I am Anuoluwapo Adeoye, Founder & Software Engineer at MercySoul Dominion.
 
-Not from a massive laboratory. Not with a large team. Not with unlimited resources.
+I am building MercySoul Dominion from Oyan, Osun State, Nigeria: an independent creative technology and responsible AI initiative focused on useful software, intelligent tools, creative work, and practical digital solutions.
 
-I am building through ideas, engineering, a smartphone, internet access, AI, persistence, and the belief that meaningful technology can emerge from anywhere.
+MercySoul Vision Brain is the flagship intelligence initiative within the Dominion ecosystem.
 
-MercySoul Dominion is evolving into an ecosystem of AI, software engineering, creative intelligence, automation, and digital innovation.
-
-Our architecture is guided by one principle:
+I believe meaningful technology can emerge from anywhere. Our work is guided by a simple engineering principle:
 
 **No approval = No execution.**
 
-I believe intelligence should be useful, creativity should create value, and technology should be governed by responsibility.
+The journey is ongoing. I am focused on building, testing, documenting, and demonstrating useful technology—one step at a time.
 
-The journey is still ongoing. The systems are evolving. The work is real, and there is much more to build.
+**From Oyan to the world.**
 
-From Oyan to the world.
-
-**MercySoul Dominion**  
-Where Imagination Becomes Sacred Strategy.
+MercySoul Dominion  
+*Where Imagination Becomes Sacred Strategy.*
 
 #ArtificialIntelligence #SoftwareEngineering #BuildInPublic #NigeriaTech #AIInnovation
 
 ## Publishing note
 
-This is a draft. It should be adapted to the platform and published only after founder review. Avoid implying that all described products are finished or commercially deployed.
+This is a public-facing draft. Review it before publishing. Do not imply that all described products are finished or commercially deployed, and do not claim CAC registration, incorporation, trademark protection, funding, partnerships, or endorsements unless independently verified.
