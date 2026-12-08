@@ -37,6 +37,10 @@
       "dest": "/api/host-provisioning.js"
     },
     {
+      "src": "/api/chat/?",
+      "dest": "/api/chat.js"
+    },
+    {
       "src": "/api/(.*)",
       "dest": "/api/index.js"
     },
