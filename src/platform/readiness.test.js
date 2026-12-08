@@ -7,7 +7,7 @@ const baseline = {
   governance: { executionAdapterInstalled: false, durableAuditConfigured: false, humanJudgmentRequired: true },
   modelRouter: { enabled: true, automaticFallback: false },
   visionBrain: { configured: true, model: 'configured-model' },
-  persistence: { healthy: true, durablePersistenceRequired: true },
+  persistence: { configured: true, healthy: true, durablePersistenceRequired: true },
 };
 
 test('reports configured components without claiming production certification', () => {
