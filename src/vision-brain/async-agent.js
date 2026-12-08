@@ -1,6 +1,7 @@
 import OpenAI from 'openai';
 import { config } from '../../config.js';
 import { osStatus } from '../os-core.js';
+import { createOciVisionClient, ociVisionProviderStatus, readOciVisionConfig } from '../ai/providers/oci.js';
 
 const tools = [
   {
@@ -26,11 +27,25 @@ async function getMercySoulStatus() {
   };
 }
 
+function selectedProvider() {
+  return String(process.env.MERCYSOUL_VISION_BRAIN_PROVIDER || 'openai').trim().toLowerCase();
+}
+
 function getClient() {
+  if (selectedProvider() === 'oci') return createOciVisionClient();
+  if (selectedProvider() !== 'openai') {
+    throw new Error('Unsupported MERCYSOUL_VISION_BRAIN_PROVIDER. Use openai or oci.');
+  }
   if (!config.OPENAI_API_KEY) {
     throw new Error('OPENAI_API_KEY is not configured.');
   }
   return new OpenAI({ apiKey: config.OPENAI_API_KEY });
+}
+
+function getModel() {
+  return selectedProvider() === 'oci'
+    ? readOciVisionConfig().model
+    : config.VISION_BRAIN_OPENAI_MODEL;
 }
 
 const instructions = [
@@ -49,7 +64,7 @@ const instructions = [
 export async function startVisionBrainTurn(input) {
   const client = getClient();
   const response = await client.responses.create({
-    model: config.VISION_BRAIN_OPENAI_MODEL,
+    model: getModel(),
     tools,
     instructions,
     input,
@@ -87,7 +102,7 @@ export async function continueVisionBrainTurn({ previousResponseId, call, result
   const client = getClient();
 
   const response = await client.responses.create({
-    model: config.VISION_BRAIN_OPENAI_MODEL,
+    model: getModel(),
     tools,
     instructions,
     previous_response_id: previousResponseId,
@@ -107,10 +122,26 @@ export async function continueVisionBrainTurn({ previousResponseId, call, result
 }
 
 export function visionBrainAsyncStatus() {
+  if (selectedProvider() === 'oci') {
+    const status = ociVisionProviderStatus();
+    return {
+      provider: 'oci',
+      configured: status.configured,
+      model: process.env.OCI_GENAI_MODEL || null,
+      regionConfigured: status.regionConfigured,
+      projectConfigured: status.projectConfigured,
+      tool: 'get_mercy_soul_status',
+      mode: 'application-managed async function continuation',
+      executionAuthority: false,
+    };
+  }
+
   return {
+    provider: 'openai',
     configured: Boolean(config.OPENAI_API_KEY),
     model: config.VISION_BRAIN_OPENAI_MODEL,
     tool: 'get_mercy_soul_status',
     mode: 'application-managed async function continuation',
+    executionAuthority: false,
   };
 }
