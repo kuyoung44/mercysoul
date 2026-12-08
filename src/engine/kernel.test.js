@@ -8,4 +8,5 @@ test('MercySoul Engine is an execution control plane, not an AI identity', () =>
   assert.equal(status.aiIsComponent, true);
   assert.deepEqual(status.lifecycle, ENGINE_LIFECYCLE);
   assert.equal(status.executionRequiresExplicitAuthorization, true);
+  assert.equal(status.authorityExpansion, false);
 });
