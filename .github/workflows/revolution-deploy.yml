@@ -1,5 +1,5 @@
 name: MercySoul Revolution Deploy
-# Deployment trigger: refresh Vercel from the latest main commit.
+# Production releases are human-dispatched and explicitly confirmed.
 
 on:
   push:
@@ -7,6 +7,12 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      confirm_production:
+        description: "Confirm production deployment by selecting true."
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -19,6 +25,7 @@ jobs:
   security:
     name: Security Gate
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -29,9 +36,10 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install --ignore-scripts --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --ignore-scripts --no-audit --no-fund
 
       - name: Run npm audit
         run: npm audit --audit-level=moderate
@@ -40,7 +48,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PATTERN='fullz|carding|cvv|dumps|bank logs|stolen cards|hacking tool|keylogger|ransomware|botnet|ddos tool|exploit kit|phishing kit|rm -rf /|curl[[:space:]]*\|[[:space:]]*bash'
+          PATTERN='fullz|carding|cvv|dumps|bank logs|stolen cards|hacking tool|keylogger|ransomware|botnet|ddos tool|exploit kit|phishing kit|rm -rf /|curl[[:space:]]*\\|[[:space:]]*bash'
           if git grep -I -n -i -E "$PATTERN" -- ':!.git/*' ':!node_modules/*' ':!package-lock.json' ':!.github/workflows/*'; then
             echo "Security content gate failed: blocked content detected."
             exit 1
@@ -51,6 +59,7 @@ jobs:
     name: Test
     runs-on: ubuntu-latest
     needs: security
+    timeout-minutes: 15
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -59,30 +68,32 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Install dependencies
-        run: npm install
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
 
-      - name: Run tests
-        run: npm test --if-present
-
-      - name: Run build
-        run: npm run build --if-present
+      - name: Run full project checks
+        run: npm run check
 
   deploy:
-    name: Deploy
+    name: Human-confirmed production deploy
     runs-on: ubuntu-latest
     needs: [security, test]
-    if: ${{ always() && needs.security.result == 'success' && github.event_name != 'pull_request' && secrets.VERCEL_TOKEN != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.confirm_production == true && github.ref == 'refs/heads/main' && needs.security.result == 'success' && needs.test.result == 'success' }}
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
     steps:
       - name: Checkout repository
+        if: ${{ env.VERCEL_TOKEN != '' }}
         uses: actions/checkout@v4
 
-      - name: Deploy to Vercel
-        run: npx vercel --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
-        env:
-          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      - name: Deploy to Vercel production
+        if: ${{ env.VERCEL_TOKEN != '' }}
+        run: npx vercel --prod --yes --token "$VERCEL_TOKEN"
 
-      - name: Completion
-        run: echo "MercySoul Revolution deployment completed successfully."
+      - name: Skip deployment when credentials are absent
+        if: ${{ env.VERCEL_TOKEN == '' }}
+        run: echo "Production deployment was not run because VERCEL_TOKEN is not configured."
