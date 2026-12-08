@@ -19,7 +19,8 @@ export function buildPlatformReadiness({
   const modelConfigured = modelRouter.enabled === true;
   const visionConfigured = visionBrain.configured === true;
   const persistenceRequired = persistence.durablePersistenceRequired === true;
-  const persistenceConfigured = persistence.healthy === true;
+  const persistenceConfigured = persistence.configured === true;
+  const persistenceHealthy = persistence.healthy === true;
 
   const components = {
     engine: {
@@ -38,9 +39,10 @@ export function buildPlatformReadiness({
       model: state(visionBrain.model, 'not_configured'),
     },
     persistence: {
-      status: persistenceConfigured ? 'configured' : (persistenceRequired ? 'blocked' : 'optional'),
+      status: persistenceConfigured && persistenceHealthy ? 'configured' : (persistenceRequired ? 'blocked' : (persistenceConfigured ? 'configured_unhealthy' : 'optional')),
       required: persistenceRequired,
       configured: persistenceConfigured,
+      healthy: persistenceHealthy,
     },
     governance: {
       status: governance.executionAdapterInstalled === true ? 'adapter_present_review_required' : 'guarded_no_executor',
@@ -54,7 +56,7 @@ export function buildPlatformReadiness({
   if (!engineGuarded) blockers.push('engine_guard_contract_not_verified');
   if (!modelConfigured) blockers.push('model_router_not_configured');
   if (!visionConfigured) blockers.push('vision_brain_provider_not_configured');
-  if (persistenceRequired && !persistenceConfigured) blockers.push('required_durable_persistence_unavailable');
+  if (persistenceRequired && (!persistenceConfigured || !persistenceHealthy)) blockers.push('required_durable_persistence_unavailable');
 
   return Object.freeze({
     schemaVersion: '1.0.0',
