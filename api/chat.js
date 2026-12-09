@@ -7,6 +7,7 @@ import { handleApiError } from '../middleware/errorHandler.js';
 import { requestLogging } from '../middleware/requestLogging.js';
 import { enforceMercySoulInput } from '../lib/mercy-enforcement.js';
 import { extractGeminiText, classifyGeminiFailure } from '../src/vision-brain/provider-response.js';
+import { isPriceInquiry, isServiceInquiry, isBlockedPrompt } from '../src/vision-brain/chat-policy.js';
 
 export const config = { api: { bodyParser: false } };
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
@@ -47,13 +48,6 @@ Build Flash website project — $99/project starting
 MercySoul Business Assistant setup — $149/setup starting
 Command centers, dashboards, evaluation systems, integrations, and custom software — custom quote after scope review
 Payment policy: crypto only. Confirm the exact asset, network, amount, and receiving wallet through an official MercySoul contact route before sending funds.`;
-const PRICE_PATTERN = /\b(price|prices|pricing|cost|costs|how much|payment|pay|paying|catalog|catalogue|fee|fees|price list|list of prices)\b/i;
-const SERVICE_PATTERN = /\b(service|services|options|offerings|what do you sell|what do you offer|what services do you offer|what does mercy?soul sell)\b/i;
-const BLOCKED = [
-  /\b(kill|murder|assassinate|bomb|terrorize|terrorise)\b/i,
-  /\b(hurt|harm|attack|threaten)\s+(someone|somebody|him|her|them|people|person)\b/i,
-  /\b(make|build|create)\s+(a\s+)?(bomb|explosive|weapon)\b/i,
-];
 const pdfUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PDF_SIZE, files: 1 },
@@ -112,8 +106,8 @@ export default async function handler(req,res){
     const message=sanitizeMessage(req.body?.message);
     const enforcement=await enforceMercySoulInput({input:message,sourceService:'mercysoul-os',kind:'prompt'});
     if(enforcement.action==='block'||enforcement.action==='quarantine')return res.status(422).json({success:false,error:'This request is blocked by the MercySoul Creation & Provenance Lock.',code:'MERCYSOUL_ENFORCEMENT_BLOCKED',reason:enforcement.reason});
-    if(BLOCKED.some(pattern=>pattern.test(message)))return res.status(400).json({success:false,error:'The request cannot be processed.',code:'REQUEST_BLOCKED'});
-    if(PRICE_PATTERN.test(message)||SERVICE_PATTERN.test(message))return res.status(200).json({success:true,data:{reply:`${PRICE_LIST}\\n\\nFor orders, please click the gold 'Chat on WhatsApp' button below.\\n\\nAṣẹ.`,concierge:true}});
+    if(isBlockedPrompt(message))return res.status(400).json({success:false,error:'The request cannot be processed.',code:'REQUEST_BLOCKED'});
+    if(isPriceInquiry(message)||isServiceInquiry(message))return res.status(200).json({success:true,data:{reply:`${PRICE_LIST}\\n\\nFor orders, please click the gold 'Chat on WhatsApp' button below.\\n\\nAṣẹ.`,concierge:true}});
     const uploadedFile=req.file;
     const parts=[{text:message}];
     if(uploadedFile)parts.push({inline_data:{mime_type:'application/pdf',data:uploadedFile.buffer.toString('base64')}});
