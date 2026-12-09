@@ -31,7 +31,7 @@ node --test src/vision-brain/evaluation.test.js
 npm test
 ```
 
-The offline suite covers configured model selection, three representative prompt fixtures, missing Guardian evidence, proposal-bound approvals, mismatched scopes, expired approvals, proposal tampering, audit-entry integrity, and truthful capability status.
+The offline suite covers configured model selection, representative prompt fixtures, provider response validation, chat request classification, missing Guardian evidence, exact engine-command scope, proposal-bound approvals, mismatched scopes, expired approvals, proposal tampering, audit-entry integrity, and truthful capability status. The engine execution gate is a pure helper used by the protected `/api/engine/run` route; the tests validate that gate, not a live provider deployment.
 
 **Important:** offline tests do not call Gemini or OpenAI, do not establish live response quality, and do not measure real provider latency or cost.
 
@@ -75,4 +75,11 @@ Recruit a small number of creators and local businesses for a no-cost, clearly d
 
 ## Known limitations
 
-The existing governance module explicitly reports that no execution adapter and no durable audit store are installed. Its audit helper is in-memory. The approval approver label is not, by itself, proof of real-world identity. These are blockers for high-impact production automation and must remain visible until resolved.
+The governance helper itself does not execute provider actions and its audit helper is in-memory. The wider repository has a separate orchestration engine with provider adapters, including Vercel and Render deployment actions. The `/api/engine/run` route now uses a tested proposal/approval gate before handing execution to that engine. The approval approver label is not, by itself, proof of real-world identity: the current API uses the shared admin bearer token as its authentication boundary, not an independent second-person approval service. Supabase event writes use a best-effort path in the engine, so durable audit is not claimed as verified. These are blockers for high-impact production automation and must remain visible until resolved.
+
+
+## Guardian implementation note
+
+The protected engine endpoint authenticates the caller with the server-side `ADMIN_API_TOKEN`. For `execute: true`, it requires a proposal whose action and scope match the exact command, then validates proposal integrity and the approval's explicit flag, proposal ID, exact scope, approver label, reason, approval reference, and expiry. The gate permits a handoff only; the downstream engine and adapter still perform the actual action.
+
+The current approver label and approval reference are data supplied with the authenticated admin request. They are not independent identity verification, a second-person approval workflow, or a cryptographic single-use approval token. Do not describe this as multi-party approval. A stronger approval service must issue authenticated, expiring, single-use approval records and independently verify current provider permissions.
