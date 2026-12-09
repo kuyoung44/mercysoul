@@ -1,6 +1,13 @@
 import OpenAI from 'openai';
 import { config } from '../../config.js';
 import { osStatus } from '../os-core.js';
+import {
+  getStatusToolCall,
+  normalizeProviderError,
+  parseStatusToolArguments,
+  validateResponsesApiResponse,
+  VISION_BRAIN_PROVIDER_TIMEOUT_MS,
+} from './provider-guard.js';
 
 const tools = [
   {
@@ -30,7 +37,11 @@ function getClient() {
   if (!config.OPENAI_API_KEY) {
     throw new Error('OPENAI_API_KEY is not configured.');
   }
-  return new OpenAI({ apiKey: config.OPENAI_API_KEY });
+  return new OpenAI({
+    apiKey: config.OPENAI_API_KEY,
+    timeout: VISION_BRAIN_PROVIDER_TIMEOUT_MS,
+    maxRetries: 0,
+  });
 }
 
 const instructions = [
@@ -41,52 +52,60 @@ const instructions = [
   'Preserve MercySoul tone: warm, confident, clear, useful, and non-coercive.',
 ].join(' ');
 
+async function createProviderResponse(client, request) {
+  try {
+    const response = await client.responses.create(request);
+    return validateResponsesApiResponse(response);
+  } catch (error) {
+    throw normalizeProviderError(error);
+  }
+}
+
 /**
- * Starts the first Responses API turn.
- * Async tools are launched by the application immediately after the model returns
- * a function_call, matching the user's async function-calling pattern.
+ * Starts the first Responses API turn. Provider calls have a bounded timeout,
+ * no automatic retries, and strict response-shape validation.
  */
 export async function startVisionBrainTurn(input) {
   const client = getClient();
-  const response = await client.responses.create({
+  const response = await createProviderResponse(client, {
     model: config.VISION_BRAIN_OPENAI_MODEL,
     tools,
     instructions,
     input,
   });
 
-  const call = response.output.find((item) => item.type === 'function_call');
+  const call = getStatusToolCall(response);
   return {
     response,
-    call: call && call.name === 'get_mercy_soul_status' ? call : null,
+    call,
     latestResponseId: response.id,
   };
 }
 
-/**
- * Executes an async tool call outside the model continuation.
- */
+/** Executes the read-only status tool outside the model continuation. */
 export async function executeVisionBrainTool(call) {
   if (!call || call.name !== 'get_mercy_soul_status') {
     throw new Error('Unsupported Vision Brain tool call.');
   }
 
-  const args = JSON.parse(call.arguments || '{}');
-  if (Object.keys(args).length !== 0) {
-    throw new Error('get_mercy_soul_status accepts no arguments.');
-  }
-
+  parseStatusToolArguments(call);
   return getMercySoulStatus();
 }
 
-/**
- * Continues the same Responses API conversation after the application-side
- * async work has completed.
- */
+/** Continues the same Responses API conversation after the async read completes. */
 export async function continueVisionBrainTurn({ previousResponseId, call, result }) {
-  const client = getClient();
+  if (
+    typeof previousResponseId !== 'string' ||
+    !previousResponseId.trim() ||
+    !call ||
+    typeof call.call_id !== 'string' ||
+    !call.call_id.trim()
+  ) {
+    throw new Error('A valid previous response and tool call are required.');
+  }
 
-  const response = await client.responses.create({
+  const client = getClient();
+  const response = await createProviderResponse(client, {
     model: config.VISION_BRAIN_OPENAI_MODEL,
     tools,
     instructions,
@@ -112,5 +131,7 @@ export function visionBrainAsyncStatus() {
     model: config.VISION_BRAIN_OPENAI_MODEL,
     tool: 'get_mercy_soul_status',
     mode: 'application-managed async function continuation',
+    providerTimeoutMs: VISION_BRAIN_PROVIDER_TIMEOUT_MS,
+    automaticRetries: 0,
   };
 }
