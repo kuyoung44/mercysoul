@@ -149,7 +149,7 @@ app.post('/api/engine/run', async (req, res) => {
         persistEventBestEffort({ eventType: 'dominion_governance_execution_blocked', requestId: req.requestId, payload: { proposalId: proposal.proposalId || null, reasons: gate.reasons } });
         return res.status(403).json({ ok: false, execution: 'blocked', governance: gate, executionPerformed: false });
       }
-      persistEventBestEffort({ eventType: 'dominion_governance_authorized_handoff', requestId: req.requestId, payload: { proposalId: proposal.proposalId, approvalId: gate.approvalId, scope: proposal.scope } });
+      persistEventBestEffort({ eventType: 'dominion_governance_authorized_handoff', requestId: req.requestId, payload: { proposalId: proposal.proposalId, approvalId: gate.authorization?.approvalId || null, scope: proposal.scope } });
     }
     const result = await runEngine(command, {
       execute: req.body?.execute === true,
