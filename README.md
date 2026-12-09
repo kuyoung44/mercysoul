@@ -21,6 +21,8 @@ MercySoul OS is the JavaScript orchestration and governance codebase within the 
 - [30-Day Proof-of-Work Roadmap](docs/30_DAY_EXECUTION_ROADMAP.md) — foundation, evidence, visibility, and opportunity milestones.
 - [Founder Story](docs/FOUNDER_STORY.md) — origin narrative and reviewed social-post draft.
 - [Vision Brain Public Demo Specification](docs/VISION_BRAIN_PUBLIC_DEMO.md) — scope and verification criteria for a mobile-first demo.
+- [Interactive Vision Brain Demo](public/vision-brain-demo.html) — transparent, response-only browser simulation for visitors and reviewers.
+- [Vision Brain Demo Guide](docs/VISION_BRAIN_DEMO_GUIDE.md) — demo mode, evidence boundaries, and verification checklist.
 
 
 
