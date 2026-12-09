@@ -19,7 +19,7 @@ This checklist separates verified observations from planned remediation. It is n
 ## Immediate remediation priorities
 
 ### P0 — worker availability and access control
-- Identify why `mercysoul-background` returns 500. Inspect function logs and confirm required environment variables and RPC permissions.
+- Identify why `mercysoul-background` returns 500. Request logs show repeated HTTP 500 responses; runtime logs show boot/shutdown but no useful application error detail. Inspect function logs and confirm required environment variables and RPC permissions.
 - Secure the function invocation. Prefer JWT verification or a dedicated, rotated worker secret checked by the function. Update the scheduled caller and test it before changing the deployed function.
 - Confirm that `mercysoul_claim_audit_batch` is not executable by `anon` or `authenticated` unless that is explicitly intended. The current database catalog reports those grants.
 - Add a failure alert and a runbook; stop repeated failing scheduled invocations until the failure is understood.
