@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Try the MercySoul Vision Brain guided workflow in a transparent, response-only demonstration.">
+<meta name="theme-color" content="#080711">
+<title>MercySoul Vision Brain — Interactive Demo</title>
+<style>
+:root{color-scheme:dark;--bg:#080711;--panel:#12101d;--panel2:#191526;--gold:#e8c65a;--muted:#aaa5b5;--line:#383044;--green:#9ed8b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29203c 0,transparent 55%),var(--bg);color:#f7f3e8;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--gold)}button,textarea{font:inherit}.shell{width:min(1040px,100%);margin:auto;padding:24px 18px 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:10px 0 24px;border-bottom:1px solid var(--line)}
+.brand{font-weight:800;letter-spacing:.02em}.brand span{color:var(--gold)}.tag{color:var(--muted);font-size:.82rem}
+.hero{padding:42px 0 28px;max-width:760px}.eyebrow{color:var(--gold);font-size:.78rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+h1{font-size:clamp(2rem,6vw,3.8rem);line-height:1.05;margin:12px 0}.hero p{color:#c5bfce;font-size:1.08rem;max-width:700px}
+.pill{display:inline-flex;border:1px solid #76632e;border-radius:99px;padding:5px 10px;color:var(--gold);font-size:.78rem;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(260px,.8fr);gap:18px;align-items:start}
+.panel{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:18px;padding:20px;box-shadow:0 18px 55px #0005}
+h2{font-size:1.15rem;margin:0 0 12px}.muted{color:var(--muted)}label{display:block;font-weight:650;margin:12px 0 8px}
+textarea{width:100%;min-height:132px;resize:vertical;background:#090812;color:#fff;border:1px solid #51475e;border-radius:12px;padding:14px;outline:none}
+textarea:focus,button:focus-visible,a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.samples{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.sample{background:#211b2d;border:1px solid #51475e;color:#e9e2f2;border-radius:99px;padding:7px 11px;font-size:.82rem;cursor:pointer}
+.primary{background:var(--gold);color:#17120a;border:0;border-radius:99px;padding:11px 18px;font-weight:800;cursor:pointer}.primary:disabled{opacity:.6;cursor:wait}
+.actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.hint{font-size:.78rem;color:var(--muted)}
+.result{margin-top:18px;display:none}.result.visible{display:block}.result-head{display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:12px}
+.status{font-size:.75rem;border:1px solid #76632e;color:var(--gold);padding:4px 9px;border-radius:99px}
+.step{padding:12px 0;border-bottom:1px solid #302a3b}.step:last-child{border:0}.step b{display:block;color:var(--gold);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.output{white-space:pre-wrap;color:#eee8f5}.side-list{padding-left:18px;color:#d0cad8}.side-list li{margin:8px 0}.callout{border-left:3px solid var(--gold);padding:10px 12px;background:#211b2d;border-radius:0 10px 10px 0;color:#d8d1df;font-size:.88rem}
+.links{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;font-size:.9rem}footer{margin-top:28px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.82rem}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.shell{padding:16px 14px 40px}.hero{padding-top:30px}header{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main class="shell">
+<header><div><div class="brand">MERCYSOUL <span>DOMINION</span></div><div class="tag">Independent creative technology · Nigeria</div></div><span class="pill">INTERACTIVE DEMO · SIMULATION</span></header>
+<section class="hero"><div class="eyebrow">MercySoul Vision Brain</div><h1>Turn an idea into a <span style="color:var(--gold)">clear next step.</span></h1><p>Explore how MercySoul structures a request, drafts a practical plan, and checks for risk before any consequential action. This public preview is response-only and uses deterministic sample logic—not a live AI model.</p></section>
+<div class="grid">
+<section class="panel">
+<h2>Try a request</h2><p class="muted">Choose an example or enter a non-sensitive goal. Do not submit passwords, private records, or confidential business information.</p>
+<label for="prompt">What would you like help with?</label>
+<textarea id="prompt" maxlength="1200" placeholder="Example: Help me plan a simple website for my small business."></textarea>
+<div class="samples" aria-label="Sample prompts">
+<button class="sample" type="button" data-prompt="Help me plan a simple website for my small business.">Website plan</button>
+<button class="sample" type="button" data-prompt="Create a launch plan for an AI customer-support assistant.">AI assistant launch</button>
+<button class="sample" type="button" data-prompt="I need a clear weekly plan to learn software engineering.">Learning plan</button>
+</div>
+<div class="actions"><button class="primary" id="run" type="button">Analyze request</button><span class="hint">Local demo · No account · No data saved</span></div>
+<div class="result" id="result" aria-live="polite">
+<div class="result-head"><strong>Vision Brain response</strong><span class="status">DEMO OUTPUT</span></div>
+<div class="step"><b>01 · Analyze</b><div class="output" id="analysis"></div></div>
+<div class="step"><b>02 · Plan</b><div class="output" id="plan"></div></div>
+<div class="step"><b>03 · Guardian</b><div class="output" id="guard"></div></div>
+<div class="step"><b>04 · Deliver</b><div class="output" id="deliver"></div></div>
+</div>
+</section>
+<aside class="panel">
+<h2>What this demonstrates</h2>
+<ul class="side-list"><li>Request intake and basic intent classification</li><li>Structured planning and practical next steps</li><li>Safety and consequential-action awareness</li><li>Human review before external action</li></ul>
+<div class="callout"><strong>Governance invariant</strong><br>No approval = no execution. This preview cannot send messages, publish content, change databases, make purchases, or control external services.</div>
+<h2 style="margin-top:22px">For technical reviewers</h2>
+<p class="muted">The repository contains the JavaScript orchestration, model-selection, and governance modules. The live provider path and deployment configuration must be independently verified; this simulation does not claim to exercise them.</p>
+<div class="links"><a href="https://github.com/kuyoung44/mercysoul">Source repository</a><a href="https://github.com/kuyoung44/mercysoul/blob/main/src/vision-brain/async-agent.js">Vision Brain agent</a><a href="https://github.com/kuyoung44/mercysoul/blob/main/src/ai/model-router.js">Model router</a><a href="https://github.com/kuyoung44/mercysoul/blob/main/src/dominion-governance-engine.js">Governance engine</a></div>
+<h2 style="margin-top:22px">For partners</h2>
+<p class="muted">MercySoul Dominion is an independent, founder-led technology initiative based in Oyan, Osun State, Nigeria.</p>
+<div class="links"><a href="https://github.com/MercySoul-Dominion">Organization</a><a href="https://mercysoul.vercel.app">Website</a><a href="https://orcid.org/0009-0008-2085-4173">Founder ORCID</a></div>
+</aside></div>
+<footer>MercySoul Vision Brain · Where Imagination Becomes Sacred Strategy. This demonstration is a deterministic simulation for evaluation. It is not evidence of a live model connection, production readiness, or autonomous execution. <br><br>© MercySoul Dominion · Anuoluwapo Adeoye · Nigeria</footer>
+</main>
+<script>
+(function(){
+const prompt=document.getElementById('prompt'),run=document.getElementById('run'),result=document.getElementById('result');
+document.querySelectorAll('[data-prompt]').forEach(button=>button.addEventListener('click',()=>{prompt.value=button.dataset.prompt;prompt.focus();}));
+function classify(value){
+const s=value.toLowerCase();
+if(/website|landing page|web|site|online store/.test(s))return {kind:'Website / digital presence',analysis:'The request appears to focus on creating or improving a digital presence. A useful response should clarify the audience, primary goal, essential pages, and desired visitor action.',plan:['Define the audience and the single most important conversion goal.','List the essential pages and content needed for launch.','Create a mobile-first layout and a clear contact or enquiry path.','Test navigation, accessibility, performance, and forms before launch.']};
+if(/chatbot|assistant|support|ai agent|customer/.test(s))return {kind:'AI assistant / workflow',analysis:'The request appears to involve an AI-enabled assistant or customer workflow. The key design questions are its approved knowledge sources, allowed actions, escalation path, and privacy boundary.',plan:['Choose one narrow customer problem and define success.','Prepare approved knowledge and a small evaluation set.','Start with answer-only behavior and clear uncertainty handling.','Add human escalation; authorize integrations separately after testing.']};
+if(/learn|study|skill|course|engineering|programming/.test(s))return {kind:'Learning / capability building',analysis:'The request appears to be a learning goal. A practical plan should be small enough to repeat and should produce visible work rather than relying only on passive study.',plan:['Choose one skill and a concrete beginner project.','Break learning into short sessions with a weekly target.','Build and document one small working artifact.','Review progress weekly and adjust the next learning task.']};
+return {kind:'General planning',analysis:'The request is interpreted as a goal that needs structure. Before acting, identify the intended outcome, constraints, risks, and what evidence would show progress.',plan:['Write the desired outcome in one measurable sentence.','Identify constraints, available resources, and unknowns.','Break the work into three small, ordered actions.','Review the result and update the plan using evidence.']};
+}
+run.addEventListener('click',()=>{
+const value=prompt.value.trim();
+if(!value){prompt.focus();return;}
+if(value.length>1200){return;}
+const item=classify(value);
+document.getElementById('analysis').textContent='Intent category: '+item.kind+'. '+item.analysis;
+document.getElementById('plan').textContent=item.plan.map((x,i)=>(i+1)+'. '+x).join('\n');
+document.getElementById('guard').textContent='This is a response-only demonstration. No external action is requested or available here. If a future workflow proposes sending, publishing, deploying, charging, changing permissions, or mutating data, it must stop for explicit, scoped human approval and independent verification.';
+document.getElementById('deliver').textContent='Suggested next step: '+item.plan[0]+'\n\nDemo note: this output was generated by fixed, local keyword rules. It is not a live model response and does not leave your browser.';
+result.classList.add('visible');
+result.scrollIntoView({behavior:'smooth',block:'nearest'});
+});
+})();
+</script></body></html>
