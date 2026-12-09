@@ -1,9 +1,11 @@
 import crypto from 'node:crypto';
-import { persistEventBestEffort } from '../supabase.js';
+import { persistEvent, persistEventBestEffort } from '../supabase.js';
+import { assertAuditPersisted } from './audit-gate.js';
 import { routeCommand } from '../orchestrator/router.js';
 import { createCommandTask } from '../agent/command-center.js';
 import { executeOrchestrationTask } from '../orchestrator/executor.js';
 import { engineCanExecute, shutdownGate } from './shutdown-gate.js';
+import { supabaseStatus } from '../supabase.js';
 
 export const ENGINE_LIFECYCLE = Object.freeze([
   'STOP',
@@ -22,7 +24,10 @@ export function engineStatus() {
     lifecycle: ENGINE_LIFECYCLE,
     aiIsComponent: true,
     authorityExpansion: false,
-    durableAudit: true,
+    durableAudit: false,
+    auditMode: 'required-before-write; best-effort-after-write',
+    durableAuditConfigured: supabaseStatus().configured && supabaseStatus().durablePersistenceRequired,
+    durableAuditVerified: false,
     executionRequiresExplicitAuthorization: true,
     shutdown: shutdownGate(),
   };
@@ -85,22 +90,49 @@ export async function runEngine(command, options = {}) {
     };
   }
 
-  await persistEventBestEffort({
-    eventType: 'engine_lifecycle',
-    requestId: executionId,
-    payload: { phase: 'AUTHORIZE', authorized: true },
-  });
+  try {
+    const audit = await persistEvent({
+      eventType: 'engine_lifecycle',
+      requestId: executionId,
+      actor: 'authenticated-admin',
+      payload: { phase: 'AUTHORIZE', authorized: true },
+    });
+    assertAuditPersisted(audit);
+  } catch {
+    return {
+      ok: false,
+      execution: 'blocked',
+      reason: 'durable_audit_unavailable',
+      executionId,
+      lifecycle: ENGINE_LIFECYCLE,
+      plan,
+    };
+  }
 
   const accepted = await createCommandTask(text, {
     agents: options.agents,
     priority: options.priority,
   });
 
-  await persistEventBestEffort({
-    eventType: 'engine_lifecycle',
-    requestId: executionId,
-    payload: { phase: 'EXECUTE', taskId: accepted.task.id },
-  });
+  try {
+    const audit = await persistEvent({
+      eventType: 'engine_lifecycle',
+      requestId: executionId,
+      actor: 'authenticated-admin',
+      payload: { phase: 'EXECUTE', taskId: accepted.task.id },
+    });
+    assertAuditPersisted(audit);
+  } catch {
+    return {
+      ok: false,
+      execution: 'blocked',
+      reason: 'durable_audit_unavailable',
+      executionId,
+      lifecycle: ENGINE_LIFECYCLE,
+      plan,
+      task: accepted.task,
+    };
+  }
 
   const result = await executeOrchestrationTask(accepted.task.id, {
     payload: options.payload || {},
@@ -109,9 +141,10 @@ export async function runEngine(command, options = {}) {
 
   const verified = result.halted !== true && result.results.every(item => item.ok);
 
-  await persistEventBestEffort({
+  const verificationAudit = await persistEventBestEffort({
     eventType: 'engine_lifecycle',
     requestId: executionId,
+    actor: 'system',
     payload: {
       phase: 'VERIFY_RESULT',
       verified,
@@ -124,19 +157,22 @@ export async function runEngine(command, options = {}) {
     },
   });
 
-  await persistEventBestEffort({
+  const finalAudit = await persistEventBestEffort({
     eventType: 'engine_lifecycle',
     requestId: executionId,
+    actor: 'system',
     payload: { phase: 'AUDIT', verified, taskId: accepted.task.id },
   });
+  const auditPersisted = verificationAudit.persisted === true && finalAudit.persisted === true;
 
   return {
-    ok: verified,
-    execution: verified ? 'completed-and-verified' : 'completed-with-errors',
+    ok: verified && auditPersisted,
+    execution: !auditPersisted ? 'completed-audit-incomplete' : (verified ? 'completed-and-verified' : 'completed-with-errors'),
     executionId,
     lifecycle: ENGINE_LIFECYCLE,
     plan,
     ...result,
     verified,
+    auditPersisted,
   };
 }

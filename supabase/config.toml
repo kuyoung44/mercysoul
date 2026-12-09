@@ -1,0 +1,4 @@
+[functions.mercysoul-background]
+# The scheduled caller uses a Supabase secret key on the apikey header.
+# withSupabase({ auth: "secret" }) performs the application-level validation.
+verify_jwt = false

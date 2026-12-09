@@ -1,7 +1,7 @@
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const REQUIRE_DURABLE_PERSISTENCE = String(process.env.REQUIRE_DURABLE_PERSISTENCE || 'false').toLowerCase() === 'true';
-const EVENTS_TABLE = process.env.SUPABASE_EVENTS_TABLE || 'mercysoul_events';
+const EVENTS_TABLE = process.env.SUPABASE_EVENTS_TABLE || 'mercysoul_governance_audit_events';
 const AI_FRAUD_TABLE = process.env.SUPABASE_AI_FRAUD_TABLE || 'mercysoul_ai_fraud_reviews';
 
 export function supabaseStatus() {
@@ -92,6 +92,7 @@ export async function persistEvent(event) {
     body: JSON.stringify({
       event_type: String(event?.eventType || 'system'),
       request_id: event?.requestId || null,
+      actor: event?.actor || 'system',
       payload: event?.payload || {},
       created_at: new Date().toISOString()
     })

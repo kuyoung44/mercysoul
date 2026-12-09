@@ -33,7 +33,8 @@ import orchestratorRouter from './src/orchestrator/http.js';
 import { engineStatus as controlEngineStatus, runEngine } from './src/engine/kernel.js';
 import { runPersonalBot, personalBotStatus } from './src/agent/personal-bot.js';
 import { INNER_PROTECTOR_PROTOCOL, innerProtectorStatus, runInnerProtectorChore } from './src/governance/inner-state-protector.js';
-import { evaluateRequest as evaluateDominionRequest, authorizeProposal as authorizeDominionProposal, getGovernanceStatus as dominionGovernanceStatus } from './src/dominion-governance-engine.js';
+import { evaluateRequest as evaluateDominionRequest, getGovernanceStatus as dominionGovernanceStatus } from './src/dominion-governance-engine.js';
+import { evaluateEngineExecutionGate } from './src/dominion-execution-gate.js';
 
 const app = express();
 app.disable('x-powered-by');
@@ -143,12 +144,12 @@ app.post('/api/engine/run', async (req, res) => {
         persistEventBestEffort({ eventType: 'dominion_governance_execution_blocked', requestId: req.requestId, payload: { reason: 'matching_governance_proposal_required', command } });
         return res.status(403).json({ ok: false, execution: 'blocked', error: 'A matching Dominion proposal and explicit scoped approval are required.', next: 'POST /api/governance/dominion/propose' });
       }
-      const gate = authorizeDominionProposal(proposal, approval);
-      if (!gate.authorized) {
+      const gate = evaluateEngineExecutionGate({ command, proposal, approval });
+      if (!gate.handoffAllowed) {
         persistEventBestEffort({ eventType: 'dominion_governance_execution_blocked', requestId: req.requestId, payload: { proposalId: proposal.proposalId || null, reasons: gate.reasons } });
         return res.status(403).json({ ok: false, execution: 'blocked', governance: gate, executionPerformed: false });
       }
-      persistEventBestEffort({ eventType: 'dominion_governance_authorized_handoff', requestId: req.requestId, payload: { proposalId: proposal.proposalId, approvalId: gate.approvalId, scope: proposal.scope } });
+      persistEventBestEffort({ eventType: 'dominion_governance_authorized_handoff', requestId: req.requestId, payload: { proposalId: proposal.proposalId, approvalId: gate.authorization?.approvalId || null, scope: proposal.scope } });
     }
     const result = await runEngine(command, {
       execute: req.body?.execute === true,

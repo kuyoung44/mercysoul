@@ -6,6 +6,8 @@ import { sanitizeMessage } from '../middleware/input.js';
 import { handleApiError } from '../middleware/errorHandler.js';
 import { requestLogging } from '../middleware/requestLogging.js';
 import { enforceMercySoulInput } from '../lib/mercy-enforcement.js';
+import { extractGeminiText, classifyGeminiFailure } from '../src/vision-brain/provider-response.js';
+import { isPriceInquiry, isServiceInquiry, isBlockedPrompt } from '../src/vision-brain/chat-policy.js';
 
 export const config = { api: { bodyParser: false } };
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
@@ -46,13 +48,6 @@ Build Flash website project — $99/project starting
 MercySoul Business Assistant setup — $149/setup starting
 Command centers, dashboards, evaluation systems, integrations, and custom software — custom quote after scope review
 Payment policy: crypto only. Confirm the exact asset, network, amount, and receiving wallet through an official MercySoul contact route before sending funds.`;
-const PRICE_PATTERN = /\\b(price|prices|pricing|cost|costs|how much|payment|pay|paying|catalog|catalogue|fee|fees|price list|list of prices)\\b/i;
-const SERVICE_PATTERN = /\\b(service|services|options|offerings|what do you sell|what do you offer|what services do you offer|what does mercy?soul sell)\\b/i;
-const BLOCKED = [
-  /\\b(kill|murder|assassinate|bomb|terrorize|terrorise)\\b/i,
-  /\\b(hurt|harm|attack|threaten)\\s+(someone|somebody|him|her|them|people|person)\\b/i,
-  /\\b(make|build|create)\\s+(a\\s+)?(bomb|explosive|weapon)\\b/i,
-];
 const pdfUpload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: MAX_PDF_SIZE, files: 1 },
@@ -111,19 +106,24 @@ export default async function handler(req,res){
     const message=sanitizeMessage(req.body?.message);
     const enforcement=await enforceMercySoulInput({input:message,sourceService:'mercysoul-os',kind:'prompt'});
     if(enforcement.action==='block'||enforcement.action==='quarantine')return res.status(422).json({success:false,error:'This request is blocked by the MercySoul Creation & Provenance Lock.',code:'MERCYSOUL_ENFORCEMENT_BLOCKED',reason:enforcement.reason});
-    if(BLOCKED.some(pattern=>pattern.test(message)))return res.status(400).json({success:false,error:'The request cannot be processed.',code:'REQUEST_BLOCKED'});
-    if(PRICE_PATTERN.test(message)||SERVICE_PATTERN.test(message))return res.status(200).json({success:true,data:{reply:`${PRICE_LIST}\\n\\nFor orders, please click the gold 'Chat on WhatsApp' button below.\\n\\nAṣẹ.`,concierge:true}});
+    if(isBlockedPrompt(message))return res.status(400).json({success:false,error:'The request cannot be processed.',code:'REQUEST_BLOCKED'});
+    if(isPriceInquiry(message)||isServiceInquiry(message))return res.status(200).json({success:true,data:{reply:`${PRICE_LIST}\\n\\nFor orders, please click the gold 'Chat on WhatsApp' button below.\\n\\nAṣẹ.`,concierge:true}});
     const uploadedFile=req.file;
     const parts=[{text:message}];
     if(uploadedFile)parts.push({inline_data:{mime_type:'application/pdf',data:uploadedFile.buffer.toString('base64')}});
     const response=await fetchGemini({systemInstruction:{parts:[{text:SYSTEM_PROMPT}]},contents:[{role:'user',parts}]},requestId);
     const data=await response?.json().catch(()=>({}));
     if(!response?.ok){
-      console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_failure',requestId,status:response?.status||0,models:[appConfig.GEMINI_MODEL,process.env.GEMINI_FALLBACK_MODEL||'gemini-2.5-flash'],providerError:String(data?.error?.message||'').slice(0,500)}));
-      return res.status(200).json({success:true,data:{reply:'The Vision Brain is temporarily busy. I have switched to the backup AI route; please try again shortly.',fallback:true}});
+      const failure=classifyGeminiFailure(response?.status);
+      console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_failure',requestId,status:response?.status||0,errorCode:data?.error?.status||failure.code}));
+      return res.status(failure.statusCode).json({success:false,error:'The AI provider is temporarily unavailable. Please retry shortly.',code:failure.code,requestId});
     }
-    const text=data?.candidates?.[0]?.content?.parts?.map(p=>p?.text||'').join(' ').trim()||'';
-    return res.status(200).json({success:true,data:{reply:ensureAse(text),concierge:true}});
+    const replyText=extractGeminiText(data);
+    if(!replyText){
+      console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_invalid_response',requestId,status:response.status}));
+      return res.status(502).json({success:false,error:'The AI provider returned an empty or unsupported response.',code:'PROVIDER_INVALID_RESPONSE',requestId});
+    }
+    return res.status(200).json({success:true,data:{reply:ensureAse(replyText),concierge:true}});
   }catch(error){
     if(error?.code==='LIMIT_FILE_SIZE'){error.statusCode=413;error.code='PDF_TOO_LARGE';error.publicMessage='PDF is too large. Maximum size is 50 MB.';}
     else if(error?.code==='LIMIT_FILE_COUNT'||error?.code==='LIMIT_UNEXPECTED_FILE'){error.statusCode=400;error.code='INVALID_FILE_COUNT';error.publicMessage='Please upload one PDF file only.';}
