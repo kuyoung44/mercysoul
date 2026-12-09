@@ -14,10 +14,10 @@ Create a credible, accessible public technology presence and a small, reproducib
 
 ## Days 1–30 — Identity, clarity, and baseline evidence
 
-- [ ] Create the MercySoul Dominion GitHub organization and reserve a consistent organization handle.
-- [ ] Publish the organization profile using the companion profile draft.
-- [ ] Link the organization to the founder profile, official website, and public repositories.
-- [ ] Publish a repository index that distinguishes public products, demos, and engineering source.
+- [x] Create the MercySoul Dominion GitHub organization on the free plan.
+- [x] Publish the public organization profile in the `.github` repository.
+- [x] Link the organization to the founder profile, official website, and flagship public repository.
+- [x] Publish the organization repository index linking the flagship engineering project and public documentation.
 - [ ] Audit Vision Brain request flow and map each stage to source files and tests.
 - [ ] Record baseline CI status for the exact commit being documented.
 - [ ] Publish a concise capability matrix: designed, implemented, tested, live-verified, or planned.
