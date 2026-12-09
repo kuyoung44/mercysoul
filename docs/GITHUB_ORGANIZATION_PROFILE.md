@@ -1,6 +1,6 @@
 # GitHub Organization Profile — MercySoul Dominion
 
-> Copy this content into the public `.github/profile/README.md` file of the **MercySoul Dominion** GitHub organization after the organization has been created.
+The **MercySoul Dominion** GitHub organization has been created on the free plan. Its public profile is published at https://github.com/MercySoul-Dominion/.github/blob/main/profile/README.md. This document is the reviewed source copy of that public positioning.
 
 # MercySoul Dominion
 
