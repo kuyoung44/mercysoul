@@ -6,6 +6,7 @@ import { sanitizeMessage } from '../middleware/input.js';
 import { handleApiError } from '../middleware/errorHandler.js';
 import { requestLogging } from '../middleware/requestLogging.js';
 import { enforceMercySoulInput } from '../lib/mercy-enforcement.js';
+import { extractGeminiText, classifyGeminiFailure } from '../src/vision-brain/provider-response.js';
 
 export const config = { api: { bodyParser: false } };
 const MAX_PDF_SIZE = 50 * 1024 * 1024;
@@ -119,11 +120,11 @@ export default async function handler(req,res){
     const response=await fetchGemini({systemInstruction:{parts:[{text:SYSTEM_PROMPT}]},contents:[{role:'user',parts}]},requestId);
     const data=await response?.json().catch(()=>({}));
     if(!response?.ok){
-      console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_failure',requestId,status:response?.status||0,errorCode:data?.error?.status||'PROVIDER_ERROR'}));
-      const status=response?.status===429?429:502;
-      return res.status(status).json({success:false,error:'The AI provider is temporarily unavailable. Please retry shortly.',code:response?.status===429?'PROVIDER_RATE_LIMITED':'PROVIDER_UNAVAILABLE',requestId});
+      const failure=classifyGeminiFailure(response?.status);
+      console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_failure',requestId,status:response?.status||0,errorCode:data?.error?.status||failure.code}));
+      return res.status(failure.statusCode).json({success:false,error:'The AI provider is temporarily unavailable. Please retry shortly.',code:failure.code,requestId});
     }
-    const replyText=data?.candidates?.[0]?.content?.parts?.map(p=>p?.text||'').join(' ').trim()||'';
+    const replyText=extractGeminiText(data);
     if(!replyText){
       console.error('[MercySoul Gemini]',JSON.stringify({event:'gemini_invalid_response',requestId,status:response.status}));
       return res.status(502).json({success:false,error:'The AI provider returned an empty or unsupported response.',code:'PROVIDER_INVALID_RESPONSE',requestId});
