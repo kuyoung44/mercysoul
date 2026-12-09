@@ -4,6 +4,7 @@ import { routeCommand } from '../orchestrator/router.js';
 import { createCommandTask } from '../agent/command-center.js';
 import { executeOrchestrationTask } from '../orchestrator/executor.js';
 import { engineCanExecute, shutdownGate } from './shutdown-gate.js';
+import { supabaseStatus } from '../supabase.js';
 
 export const ENGINE_LIFECYCLE = Object.freeze([
   'STOP',
@@ -22,7 +23,10 @@ export function engineStatus() {
     lifecycle: ENGINE_LIFECYCLE,
     aiIsComponent: true,
     authorityExpansion: false,
-    durableAudit: true,
+    durableAudit: false,
+    auditMode: 'best-effort-supabase',
+    durableAuditConfigured: supabaseStatus().configured && supabaseStatus().durablePersistenceRequired,
+    durableAuditVerified: false,
     executionRequiresExplicitAuthorization: true,
     shutdown: shutdownGate(),
   };
