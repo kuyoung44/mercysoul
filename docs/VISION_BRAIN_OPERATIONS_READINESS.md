@@ -13,7 +13,7 @@ This checklist separates verified observations from planned remediation. It is n
 - Supabase also reports two SECURITY DEFINER functions (`public.is_admin()` and `public.is_staff()`) executable by the authenticated role. Confirm whether that exposure is intentional and restrict grants if not.
 - Supabase reports 30 RLS-enabled tables with no policies. This normally means API roles are denied by default, but confirm that each table is intentionally service-role-only and that no application flow expects direct authenticated access.
 - Additional linter findings include 46 multiple-permissive-policy warnings, 11 RLS initialization-plan warnings, and 48 unindexed foreign keys.
-- Engine event persistence currently uses a best-effort Supabase path. Do not describe audit as durable until failures are surfaced and successful writes are independently verified.
+- The current PR proposes writing pre-execution audit events to the existing `mercysoul_governance_audit_events` table and blocking provider execution unless that write is confirmed. Post-execution verification/audit writes remain best-effort, so end-to-end durable audit is not yet verified.
 - Backup/PITR configuration and a successful restore drill have not been verified in this review.
 
 ## Immediate remediation priorities
