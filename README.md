@@ -23,7 +23,7 @@ MercySoul OS is the JavaScript orchestration and governance codebase within the 
 - [Vision Brain Public Demo Specification](docs/VISION_BRAIN_PUBLIC_DEMO.md) — scope and verification criteria for a mobile-first demo.
 - [90-Day Public Project Roadmap](docs/PROJECT_ROADMAP_90_DAY.md) — staged milestones and evidence-based exit criteria.
 - [Vision Brain Architecture](docs/VISION_BRAIN_ARCHITECTURE.md) — source-linked request flow, governance boundaries, and verification gaps.
-- [GitHub Organization Profile](docs/GITHUB_ORGANIZATION_PROFILE.md) — copy-ready profile content for the future MercySoul Dominion organization.
+- [GitHub Organization Profile](docs/GITHUB_ORGANIZATION_PROFILE.md) — published public profile and positioning for the MercySoul Dominion organization.
 
 
 
