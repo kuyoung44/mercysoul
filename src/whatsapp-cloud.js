@@ -9,7 +9,7 @@ const APP_SECRET = process.env.META_APP_SECRET;
 
 export function whatsappStatus() {
   return {
-    enabled: Boolean(VERIFY_TOKEN && ACCESS_TOKEN && PHONE_NUMBER_ID),
+    enabled: Boolean(VERIFY_TOKEN && ACCESS_TOKEN && PHONE_NUMBER_ID && APP_SECRET),
     configured: {
       verifyToken: Boolean(VERIFY_TOKEN),
       accessToken: Boolean(ACCESS_TOKEN),
@@ -21,10 +21,10 @@ export function whatsappStatus() {
   };
 }
 
-function verifySignature(body, signature) {
-  if (!APP_SECRET) return true;
+export function verifyWhatsAppSignature(body, signature, appSecret = APP_SECRET) {
+  if (!appSecret) return false;
   if (!signature?.startsWith('sha256=')) return false;
-  const expected = crypto.createHmac('sha256', APP_SECRET).update(body).digest('hex');
+  const expected = crypto.createHmac('sha256', appSecret).update(body).digest('hex');
   const received = signature.slice(7);
   return received.length === expected.length &&
     crypto.timingSafeEqual(Buffer.from(received), Buffer.from(expected));
@@ -57,8 +57,8 @@ export async function handleWhatsAppWebhook(req, res) {
     return res.sendStatus(403);
   }
 
-  const rawBody = JSON.stringify(req.body || {});
-  if (!verifySignature(rawBody, req.get('x-hub-signature-256'))) return res.sendStatus(403);
+  const rawBody = req.rawBody;
+  if (!Buffer.isBuffer(rawBody) || !verifyWhatsAppSignature(rawBody, req.get('x-hub-signature-256'))) return res.sendStatus(403);
   if (req.body?.object !== 'whatsapp_business_account') return res.sendStatus(404);
 
   res.sendStatus(200);

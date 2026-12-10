@@ -51,7 +51,10 @@ app.use((req, res, next) => {
   next();
 });
 app.use(requestLogging);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({
+  limit: '1mb',
+  verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); },
+}));
 app.use((req, res, next) => {
   const origin = req.get('origin');
   const configuredOrigins = Array.isArray(config.ALLOWED_ORIGINS) ? config.ALLOWED_ORIGINS : [];
