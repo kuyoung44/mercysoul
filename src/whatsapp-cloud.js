@@ -71,6 +71,10 @@ export async function handleWhatsAppWebhook(req, res) {
         if (!from || !text) continue;
         try {
           const bot = await runMercySoulBot({ message: text, phone: from, senderId: from });
+          if (bot.automation?.requiresApproval) {
+            console.warn('[MercySoul Guardian] WhatsApp reply dispatch held for approval-required request.');
+            continue;
+          }
           if (bot.reply) await sendWhatsAppMessage(from, bot.reply);
         } catch (error) {
           console.error('WhatsApp Cloud webhook error:', error instanceof Error ? error.message : error);
