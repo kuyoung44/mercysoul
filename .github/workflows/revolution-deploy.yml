@@ -12,7 +12,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: revolution-deploy-\${{ github.ref }}
+  group: revolution-deploy-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -75,25 +75,25 @@ jobs:
     needs: [security, test]
     # Secrets are not available in jobs.<job_id>.if. Gate deployment steps instead.
     # Require both upstream jobs to pass; never let always() bypass a failed test job.
-    if: \${{ needs.security.result == 'success' && needs.test.result == 'success' && github.event_name != 'pull_request' }}
+    if: ${{ needs.security.result == 'success' && needs.test.result == 'success' && github.event_name != 'pull_request' }}
     env:
-      HAS_VERCEL_TOKEN: \${{ secrets.VERCEL_TOKEN != '' }}
+      HAS_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Deploy to Vercel
-        if: \${{ env.HAS_VERCEL_TOKEN == 'true' }}
+        if: ${{ env.HAS_VERCEL_TOKEN == 'true' }}
         run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
         env:
-          VERCEL_TOKEN: \${{ secrets.VERCEL_TOKEN }}
-          VERCEL_ORG_ID: \${{ secrets.VERCEL_ORG_ID }}
-          VERCEL_PROJECT_ID: \${{ secrets.VERCEL_PROJECT_ID }}
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
       - name: Skip deployment when token is unavailable
-        if: \${{ env.HAS_VERCEL_TOKEN != 'true' }}
+        if: ${{ env.HAS_VERCEL_TOKEN != 'true' }}
         run: echo "Vercel deployment skipped because VERCEL_TOKEN is not configured."
 
       - name: Completion
-        if: \${{ env.HAS_VERCEL_TOKEN == 'true' }}
+        if: ${{ env.HAS_VERCEL_TOKEN == 'true' }}
         run: echo "MercySoul Revolution deployment completed successfully."
