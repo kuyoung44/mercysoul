@@ -40,7 +40,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          PATTERN='fullz|carding|cvv|dumps|bank logs|stolen cards|hacking tool|keylogger|ransomware|botnet|ddos tool|exploit kit|phishing kit|rm -rf /|curl[[:space:]]*\|[[:space:]]*bash'
+          PATTERN='fullz|carding|cvv|dumps|bank logs|stolen cards|hacking tool|keylogger|ransomware|botnet|ddos tool|exploit kit|phishing kit|rm -rf /|curl[[:space:]]*\\|[[:space:]]*bash'
           if git grep -I -n -i -E "$PATTERN" -- ':!.git/*' ':!node_modules/*' ':!package-lock.json' ':!.github/workflows/*'; then
             echo "Security content gate failed: blocked content detected."
             exit 1
@@ -73,16 +73,27 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     needs: [security, test]
-    if: ${{ always() && needs.security.result == 'success' && github.event_name != 'pull_request' && secrets.VERCEL_TOKEN != '' }}
+    # Secrets are not available in jobs.<job_id>.if. Gate deployment steps instead.
+    # Require both upstream jobs to pass; never let always() bypass a failed test job.
+    if: ${{ needs.security.result == 'success' && needs.test.result == 'success' && github.event_name != 'pull_request' }}
+    env:
+      HAS_VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN != '' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
       - name: Deploy to Vercel
-        run: npx vercel --prod --yes --token=${{ secrets.VERCEL_TOKEN }}
+        if: ${{ env.HAS_VERCEL_TOKEN == 'true' }}
+        run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
         env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
           VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
           VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
 
+      - name: Skip deployment when token is unavailable
+        if: ${{ env.HAS_VERCEL_TOKEN != 'true' }}
+        run: echo "Vercel deployment skipped because VERCEL_TOKEN is not configured."
+
       - name: Completion
+        if: ${{ env.HAS_VERCEL_TOKEN == 'true' }}
         run: echo "MercySoul Revolution deployment completed successfully."
