@@ -1,4 +1,4 @@
-const { send, configReady, supabase, verifyWebhookSignature, readRawBody } = require("./_lib.cjs");
+const { send, configReady, supabase, verifyWebhookSignature, readRawBody } = require("../server/_lib.cjs");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
