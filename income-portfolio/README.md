@@ -1,12 +1,13 @@
 # MercySoul Dominion — Income Portfolio
 
-Mobile-first service portfolio with static HTML/CSS/JavaScript and Cloudflare Pages Functions for enquiry capture, Paystack checkout initialization and server-side payment verification.
+Mobile-first service portfolio with static HTML/CSS/JavaScript and Cloudflare Pages Functions for enquiry capture, Paystack hosted checkout, transaction verification and signed webhook handling.
 
 ## Current status
 - Portfolio and indicative service packages: implemented.
 - Enquiry API: implemented; requires the Supabase migration and server-side credentials.
 - Paystack hosted checkout: implemented; requires an approved Paystack account and secret key.
 - Payment verification: checks provider success, NGN currency and exact amount against the stored order.
+- Signed Paystack webhook: validates the HMAC-SHA512 signature and independently checks amount/currency before updating an order.
 - Live deployment and live payments: not enabled by this repository change. Configure and test before accepting customer payments.
 
 Never expose the Paystack secret or Supabase service-role key in browser code, GitHub files, build logs or public environment variables. The site does not collect or store card data.
@@ -40,12 +41,19 @@ In Pages project Settings → Variables and Secrets, add these as encrypted runt
 
 Never commit these values. Enter them directly into provider dashboards. Trigger a new deployment after adding or changing secrets.
 
+## Paystack dashboard webhook
+After the Cloudflare Pages preview is deployed, configure the webhook URL in Paystack dashboard as:
+https://YOUR-PAGES-DOMAIN/api/paystack-webhook
+
+Use the same Paystack secret key in the encrypted Cloudflare runtime secret. The webhook validates x-paystack-signature with HMAC-SHA512. Do not disable signature verification.
+
 ## Payment behavior
 - Browser sends only service ID, customer name and email.
 - Server calculates a 50% indicative deposit from its own catalogue. Browser-supplied prices are ignored.
 - Server creates a pending order, initializes hosted checkout and returns the checkout URL.
-- After return, server verifies the transaction and checks success, NGN currency and exact amount before marking the order paid.
-- A successful redirect alone never marks an order paid.
+- On return, server verifies the transaction and checks success, NGN currency and exact amount before marking the order paid.
+- The signed webhook also handles successful transactions if a customer does not return to the website.
+- A successful redirect alone never marks an order as paid.
 - Only pay after written scope and amount agreement. The fixed catalogue is an initial deposit schedule; update it for a different agreed quote.
 
 ## Manual test checklist
@@ -57,6 +65,7 @@ Never commit these values. Enter them directly into provider dashboards. Trigger
 - [ ] Checkout returns a clear 503 until secrets and migration are configured.
 - [ ] Test-mode checkout creates a pending order and redirects to Paystack.
 - [ ] Successful test transaction is verified and marks one matching order paid.
+- [ ] Signed webhook is accepted only with a valid Paystack signature.
 - [ ] Failed, mismatched-amount or non-NGN transactions never mark an order paid.
 - [ ] No secret appears in browser code, GitHub or logs.
 
