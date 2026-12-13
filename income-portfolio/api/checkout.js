@@ -1,4 +1,4 @@
-const { CATALOG, send, clean, validEmail, sameOrigin, configReady, supabase, paystack, paymentReference } = require("./_lib.cjs");
+const { CATALOG, send, clean, validEmail, sameOrigin, configReady, supabase, paystack, paymentReference } = require("../server/_lib.cjs");
 
 module.exports = async function handler(req, res) {
   if (req.method !== "POST") return send(res, 405, { error: "Method not allowed." });
