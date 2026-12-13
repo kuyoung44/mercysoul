@@ -8,7 +8,8 @@ const SERVICE_CATALOG = {
 };
 export function json(data,status=200){return new Response(JSON.stringify(data),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","x-content-type-options":"nosniff"}});}
 export function serviceFor(id){return SERVICE_CATALOG[id]||null;}
-export function configReady(env){return Boolean(env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY&&env.PAYSTACK_SECRET_KEY);}
+export function supabaseReady(env){return Boolean(env.SUPABASE_URL&&env.SUPABASE_SERVICE_ROLE_KEY);}
+export function configReady(env){return Boolean(supabaseReady(env)&&env.PAYSTACK_SECRET_KEY);}
 export function validEmail(v){return typeof v==="string"&&v.length<=180&&/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);}
 export function clean(v,max=200){return typeof v==="string"?v.trim().slice(0,max):"";}
 export function sameOrigin(request){const origin=request.headers.get("Origin");return !origin||origin===new URL(request.url).origin;}
