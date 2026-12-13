@@ -1,7 +1,7 @@
-import {clean,configReady,json,sameOrigin,supabaseRequest,validEmail} from "../_lib.js";
+import {clean,json,sameOrigin,supabaseReady,supabaseRequest,validEmail} from "../_lib.js";
 export async function onRequestPost({request,env}){
  if(!sameOrigin(request))return json({error:"Request origin could not be verified."},403);
- if(!configReady(env))return json({error:"Enquiry service is not configured yet. Please try again later."},503);
+ if(!supabaseReady(env))return json({error:"Enquiry service is not configured yet. Please try again later."},503);
  let body;try{body=await request.json();}catch{return json({error:"Please submit a valid enquiry."},400);}
  if(clean(body.website,200))return json({ok:true},202);
  const name=clean(body.name,100),email=clean(body.email,180).toLowerCase(),company=clean(body.company,120),service=clean(body.service,80),budget=clean(body.budget,80),message=clean(body.message,3000);
