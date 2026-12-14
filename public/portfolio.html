@@ -73,6 +73,8 @@
     .manifesto blockquote{margin:0;font:500 clamp(1.8rem,4vw,3.2rem)/1.2 Georgia,serif;letter-spacing:-.025em}
     .manifesto blockquote span{color:var(--gold)}
     .manifesto p{margin:22px 0 0;color:var(--muted);max-width:720px}
+
+    .offer-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:22px}.offer{padding:23px;border:1px solid var(--line);background:linear-gradient(145deg,#1b190f,#0d0d0b)}.offer h3{margin:12px 0 8px;font:500 1.5rem Georgia,serif}.offer p,.offer li{color:var(--muted);font-size:.88rem}.offer ul{padding-left:18px;margin:12px 0}.offer .tag{margin-top:8px}.lead-box{margin-top:26px;padding:28px;border:1px solid var(--gold2);background:#11110e}.lead-form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.lead-form label{display:grid;gap:6px;color:var(--gold);font-size:.78rem;font-weight:700}.lead-form input,.lead-form select,.lead-form textarea{width:100%;padding:13px;border:1px solid #5b4b25;border-radius:3px;background:#090908;color:var(--cream);font:inherit}.lead-form textarea{min-height:110px;resize:vertical}.lead-form .wide{grid-column:1/-1}.lead-form button{cursor:pointer}.lead-note{color:#a9a18f;font-size:.78rem;margin:12px 0 0}@media(max-width:700px){.offer-grid{grid-template-columns:1fr}.lead-form{grid-template-columns:1fr}.lead-form .wide{grid-column:auto}}
     .principles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
     .principle{padding:19px;border:1px solid var(--line);background:#0e0e0c}
     .principle b{display:block;color:var(--gold);font-size:.73rem;letter-spacing:.13em}
@@ -103,7 +105,7 @@
     <nav class="nav shell" aria-label="Main navigation">
       <a class="brand" href="/"><span class="sigil" aria-hidden="true">M</span><span>MERCYSOUL<br>DOMINION</span></a>
       <div class="navlinks">
-        <a href="#about">About</a><a href="#work">Our work</a><a href="#principles">Principles</a><a href="#founder">Founder</a>
+        <a href="#services">Services</a><a href="#work">Work</a><a href="#principles">Principles</a><a href="#founder">Founder</a>
       </div>
       <a class="nav-cta" href="#contact">Let’s connect <span aria-hidden="true">↗</span></a>
     </nav>
@@ -115,7 +117,8 @@
       <h1>Where imagination<br>becomes <em>sacred strategy.</em></h1>
       <p class="hero-copy">We turn ideas into thoughtful digital experiences, useful software and creative possibilities. MercySoul Dominion is an independent Nigerian initiative building with intelligence, integrity and a global outlook.</p>
       <div class="hero-actions">
-        <a class="button primary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
+        <a class="button primary" href="#start-project">Request a quote <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="#work">Explore the work <span aria-hidden="true">↓</span></a>
         <a class="button secondary" href="https://wa.me/2348135278110" target="_blank" rel="noopener noreferrer">Start a conversation <span aria-hidden="true">↗</span></a>
       </div>
       <div class="origin">OYAN · OSUN STATE · NIGERIA <span aria-hidden="true">/</span> BUILT FOR THE WORLD <span aria-hidden="true">/</span> ÀṢẸ</div>
@@ -182,12 +185,25 @@
           <div><div class="eyebrow">Capabilities &amp; services</div><h2>Technology with a human purpose.</h2></div>
           <p>We welcome scoped conversations about practical digital needs. Every engagement begins with the problem, the desired outcome and an honest assessment of what can be delivered.</p>
         </div>
-        <div class="grid">
-          <article class="card span-4"><span class="index">A</span><h3>Web design &amp; development</h3><p>Responsive websites, landing pages and digital experiences for independent businesses, creators and projects.</p></article>
-          <article class="card span-4"><span class="index">B</span><h3>AI assistants &amp; integration</h3><p>AI-powered support experiences and workflow concepts, scoped around real user needs and available integrations.</p></article>
-          <article class="card span-4"><span class="index">C</span><h3>Automation &amp; systems</h3><p>Workflow mapping, safe automation design and approval-aware software processes.</p></article>
-          <article class="card span-6"><span class="index">D</span><h3>Creative direction &amp; digital identity</h3><p>Visual concepts, brand direction and AI-assisted creative exploration for people and organizations.</p></article>
-          <article class="card span-6"><span class="index">E</span><h3>AI evaluation &amp; responsible engineering</h3><p>Structured reviews of AI behavior, evidence, privacy, authorization and operational safeguards.</p></article>
+        <div class="offer-grid">
+          <article class="offer"><span class="index">01 / DIGITAL PRESENCE</span><h3>Business Website</h3><p>A polished, mobile-first website that explains your business and turns visitors into enquiries.</p><ul><li>Landing page or multi-section business site</li><li>WhatsApp and email contact paths</li><li>Mobile layout and launch support</li></ul><span class="tag">Custom scope · Quote after brief</span></article>
+          <article class="offer"><span class="index">02 / CUSTOMER SUPPORT</span><h3>AI Assistant</h3><p>A scoped assistant concept to answer common questions, guide customers or support an internal workflow.</p><ul><li>Use-case and knowledge review</li><li>Conversation flow and guardrails</li><li>Integration feasibility check</li></ul><span class="tag">Custom scope · Quote after brief</span></article>
+          <article class="offer"><span class="index">03 / OPERATIONS</span><h3>Workflow Automation</h3><p>Reduce repetitive work by mapping a process and identifying safe, useful automation opportunities.</p><ul><li>Workflow discovery</li><li>Automation plan and approval points</li><li>Implementation scoped to tools available</li></ul><span class="tag">Custom scope · Quote after brief</span></article>
+          <article class="offer"><span class="index">04 / BRAND &amp; CREATIVE</span><h3>Branding &amp; Digital Art</h3><p>Visual direction and creative assets that help a person, project or business communicate clearly.</p><ul><li>Visual concept and direction</li><li>Promotional graphics and digital artwork</li><li>Consistent digital identity</li></ul><span class="tag">Custom scope · Quote after brief</span></article>
+          <article class="offer"><span class="index">05 / TECHNICAL REVIEW</span><h3>AI &amp; Product Review</h3><p>A structured review of an AI or digital product's user journey, reliability and safety boundaries.</p><ul><li>Feature and workflow review</li><li>Risk and usability observations</li><li>Prioritised improvement brief</li></ul><span class="tag">Custom scope · Quote after brief</span></article>
+          <article class="offer"><span class="index">HOW WE WORK</span><h3>Clear before commitment</h3><p>We confirm the objective, deliverables, timeline, dependencies and price before work begins. No surprise scope or unsupported promises.</p><ul><li>Brief and discovery</li><li>Written quote and agreement</li><li>Milestone-based delivery</li></ul><span class="tag">Founder-led · Email or WhatsApp</span></article>
+        </div>
+        <div class="lead-box" id="start-project">
+          <div class="eyebrow">Start a project</div><h3 style="font:500 clamp(1.8rem,4vw,2.7rem)/1.1 Georgia,serif;margin:12px 0">Tell us what you want to build.</h3>
+          <p style="color:var(--muted)">Share a few details. The button prepares a WhatsApp enquiry for you to review and send. Nothing is sent automatically.</p>
+          <form class="lead-form" id="leadForm">
+            <label>Your name<input name="name" autocomplete="name" required placeholder="Name"></label>
+            <label>Business or project<input name="business" autocomplete="organization" placeholder="Business / project name"></label>
+            <label>What do you need?<select name="service" required><option value="">Choose a service</option><option>Business website</option><option>AI assistant</option><option>Workflow automation</option><option>Branding and digital art</option><option>AI or product review</option><option>Not sure yet — help me scope it</option></select></label>
+            <label>Budget range<select name="budget"><option value="Not decided">Not decided</option><option>Below ₦50,000</option><option>₦50,000–₦150,000</option><option>₦150,000–₦500,000</option><option>₦500,000+</option><option>Prefer to discuss</option></select></label>
+            <label class="wide">Project brief<textarea name="brief" placeholder="What problem should this solve? What would a successful result look like?"></textarea></label>
+            <div class="wide"><button class="button primary" type="submit">Prepare my project enquiry ↗</button><p class="lead-note">Your message opens in WhatsApp for your review. Final price and timeline are agreed after discovery.</p></div>
+          </form>
         </div>
       </div>
     </section>
@@ -255,5 +271,13 @@
     <div class="footer-row"><strong>MERCYSOUL DOMINION · 44MS16</strong><span>Oyan, Osun State, Nigeria · Built with purpose · © 2026</span></div>
     <div class="footer-row" style="margin-top:12px"><span>Where imagination becomes sacred strategy.</span><span><a href="/">Main platform</a> · <a href="https://github.com/kuyoung44/mercysoul">Open source record</a></span></div>
   </footer>
+<script>
+document.getElementById('leadForm')?.addEventListener('submit',function(event){
+  event.preventDefault();
+  const data=new FormData(this);
+  const lines=['Hello MercySoul Dominion, I would like to discuss a project.','Name: '+(data.get('name')||''),'Business/project: '+(data.get('business')||'Not provided'),'Service: '+(data.get('service')||''),'Budget: '+(data.get('budget')||'Not decided'),'Brief: '+(data.get('brief')||'I would like help scoping this.')];
+  window.open('https://wa.me/2348135278110?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
+});
+</script>
 </body>
 </html>
