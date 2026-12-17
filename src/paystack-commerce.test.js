@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { isMatchingPaystackTransaction, verifyPaystackWebhookSignature } from './paystack-commerce.js';
+import { isMatchingPaystackTransaction, paystackStatus, verifyPaystackWebhookSignature } from './paystack-commerce.js';
 
 const body = Buffer.from('{"event":"charge.success","data":{"reference":"MSQ-1234567890-ABCDEF"}}');
 const webhookSecret = 'whsec_test_signing_secret_for_unit_tests';
@@ -61,4 +61,64 @@ test('requires success, exact reference, exact kobo amount and NGN currency', ()
   assert.equal(isMatchingPaystackTransaction(order, { ...transaction, currency: 'USD' }), false);
   assert.equal(isMatchingPaystackTransaction(order, { ...transaction, status: 'pending' }), false);
   assert.equal(isMatchingPaystackTransaction(order, { ...transaction, reference: 'another-reference' }), false);
+});
+
+
+test('checkout remains disabled without server secrets and database credentials', () => {
+  const names = ['PAYSTACK_SECRET_KEY','PAYSTACK_WEBHOOK_SECRET','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','VERCEL_ENV'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  for (const name of names) delete process.env[name];
+  try {
+    assert.equal(paystackStatus().checkoutEnabled, false);
+    assert.equal(paystackStatus().environment, 'unconfigured');
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
+test('preview checkout accepts only test keys with server-side database credentials', () => {
+  const names = ['PAYSTACK_SECRET_KEY','PAYSTACK_WEBHOOK_SECRET','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','VERCEL_ENV'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  Object.assign(process.env, {
+    PAYSTACK_SECRET_KEY: 'sk_test_preview_unit_test',
+    PAYSTACK_WEBHOOK_SECRET: 'whsec_preview_unit_test',
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'service-role-unit-test',
+    VERCEL_ENV: 'preview',
+  });
+  try {
+    assert.equal(paystackStatus().checkoutEnabled, true);
+    process.env.PAYSTACK_SECRET_KEY = 'sk_live_not_allowed_in_preview';
+    assert.equal(paystackStatus().checkoutEnabled, false);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
+test('production checkout requires a live key', () => {
+  const names = ['PAYSTACK_SECRET_KEY','PAYSTACK_WEBHOOK_SECRET','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','VERCEL_ENV'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  Object.assign(process.env, {
+    PAYSTACK_SECRET_KEY: 'sk_test_preview_unit_test',
+    PAYSTACK_WEBHOOK_SECRET: 'whsec_live_unit_test',
+    SUPABASE_URL: 'https://example.supabase.co',
+    SUPABASE_SERVICE_ROLE_KEY: 'service-role-unit-test',
+    VERCEL_ENV: 'production',
+  });
+  try {
+    assert.equal(paystackStatus().checkoutEnabled, false);
+    process.env.PAYSTACK_SECRET_KEY = 'sk_live_production_unit_test';
+    assert.equal(paystackStatus().checkoutEnabled, true);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
 });
