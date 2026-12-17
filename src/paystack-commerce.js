@@ -207,8 +207,6 @@ function allowedCallbackHost(host) {
 }
 
 function callbackUrl(req) {
-  const configured = clean(process.env.PAYSTACK_CALLBACK_URL, 500);
-  if (configured && /^https:\/\/[a-z0-9.-]+\/api\/payments\/paystack\/callback$/i.test(configured)) return configured;
   const host = clean(req.get('host'), 255);
   if (!allowedCallbackHost(host)) throw new Error('A trusted Paystack callback host is required');
   const protocol = host === 'localhost' || host === '127.0.0.1' ? 'http' : 'https';
