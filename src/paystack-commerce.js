@@ -111,7 +111,7 @@ export function verifyPaystackWebhookSignature({
   return false;
 }
 
-function supabaseHeaders(prefer = 'return=minimal') {
+export function supabaseHeaders(prefer = 'return=minimal') {
   const { key, keyType } = dbConfig();
   const headers = {
     apikey: key,
