@@ -4,7 +4,9 @@ const REQUIRED = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'ALLOWED_ORIGINS', 'ADMIN_AP
 
 function required(name) {
   const value = String(process.env[name] || '').trim();
-  if (!value) {
+  // Preview deployments must boot without production credentials so isolated
+  // payment and UI checks can run. Missing privileged tokens still fail closed.
+  if (!value && process.env.VERCEL_ENV !== 'preview') {
     console.error(`[MercySoul Config] Missing required environment variable: ${name}`);
     throw new Error(`Missing required environment variable: ${name}`);
   }
