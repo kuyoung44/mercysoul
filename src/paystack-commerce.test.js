@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
-import { isMatchingPaystackTransaction, paystackStatus, verifyPaystackWebhookSignature } from './paystack-commerce.js';
+import { isMatchingPaystackTransaction, paystackStatus, supabaseHeaders, verifyPaystackWebhookSignature } from './paystack-commerce.js';
 
 const body = Buffer.from('{"event":"charge.success","data":{"reference":"MSQ-1234567890-ABCDEF"}}');
 const webhookSecret = 'whsec_test_signing_secret_for_unit_tests';
@@ -115,6 +115,41 @@ test('production checkout requires a live key', () => {
     assert.equal(paystackStatus().checkoutEnabled, false);
     process.env.PAYSTACK_SECRET_KEY = 'sk_live_production_unit_test';
     assert.equal(paystackStatus().checkoutEnabled, true);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
+
+test('new Supabase secret key is sent only as an API key, never as a Bearer JWT', () => {
+  const names = ['SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  process.env.SUPABASE_SECRET_KEY = 'sb_secret_unit_test';
+  delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+  try {
+    const headers = supabaseHeaders();
+    assert.equal(headers.apikey, 'sb_secret_unit_test');
+    assert.equal('Authorization' in headers, false);
+  } finally {
+    for (const name of names) {
+      if (previous[name] === undefined) delete process.env[name];
+      else process.env[name] = previous[name];
+    }
+  }
+});
+
+test('legacy Supabase service role key retains the Bearer JWT header', () => {
+  const names = ['SUPABASE_SECRET_KEY','SUPABASE_SERVICE_ROLE_KEY'];
+  const previous = Object.fromEntries(names.map(name => [name, process.env[name]]));
+  delete process.env.SUPABASE_SECRET_KEY;
+  process.env.SUPABASE_SERVICE_ROLE_KEY = 'legacy-service-role-unit-test';
+  try {
+    const headers = supabaseHeaders();
+    assert.equal(headers.apikey, 'legacy-service-role-unit-test');
+    assert.equal(headers.Authorization, 'Bearer legacy-service-role-unit-test');
   } finally {
     for (const name of names) {
       if (previous[name] === undefined) delete process.env[name];
