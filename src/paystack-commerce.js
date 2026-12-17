@@ -21,9 +21,12 @@ function safeReference(value) {
 }
 
 function dbConfig() {
+  const secretKey = String(process.env.SUPABASE_SECRET_KEY || '').trim();
+  const legacyServiceRoleKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   return {
     url: String(process.env.SUPABASE_URL || '').replace(/\/$/, ''),
-    key: String(process.env.SUPABASE_SERVICE_ROLE_KEY || ''),
+    key: secretKey || legacyServiceRoleKey,
+    keyType: secretKey ? 'secret' : 'legacy-service-role',
   };
 }
 
@@ -109,13 +112,16 @@ export function verifyPaystackWebhookSignature({
 }
 
 function supabaseHeaders(prefer = 'return=minimal') {
-  const { key } = dbConfig();
-  return {
+  const { key, keyType } = dbConfig();
+  const headers = {
     apikey: key,
-    Authorization: 'Bearer ' + key,
     'Content-Type': 'application/json',
     Prefer: prefer,
   };
+  // New sb_secret keys are authenticated by the API gateway and must not be
+  // copied into Authorization as a Bearer JWT. Legacy service_role keys are JWTs.
+  if (keyType === 'legacy-service-role') headers.Authorization = 'Bearer ' + key;
+  return headers;
 }
 
 async function supabaseRequest(path, options = {}) {
