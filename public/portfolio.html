@@ -311,6 +311,32 @@ document.getElementById('leadForm')?.addEventListener('submit',function(event){
   const lines=['Hello MercySoul Dominion, I would like to discuss a project.','Name: '+(data.get('name')||''),'Business/project: '+(data.get('business')||'Not provided'),'Service: '+(data.get('service')||''),'Budget: '+(data.get('budget')||'Not decided'),'Brief: '+(data.get('brief')||'I would like help scoping this.')];
   window.open('https://wa.me/2348135278110?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
 });
+
+// Soul Coins preview: one local, non-cash participation point per calendar day.
+(function(){
+  const countNode=document.getElementById('soulCoinCount');
+  const statusNode=document.getElementById('coinStatus');
+  if(!countNode||!statusNode)return;
+  const countKey='mercysoul.soulCoins.preview.count.v1';
+  const dayKey='mercysoul.soulCoins.preview.lastDay.v1';
+  const today=new Date().toISOString().slice(0,10);
+  try{
+    let count=Math.max(0,Number(localStorage.getItem(countKey))||0);
+    const lastDay=localStorage.getItem(dayKey);
+    if(lastDay!==today){
+      count+=1;
+      localStorage.setItem(countKey,String(count));
+      localStorage.setItem(dayKey,today);
+      statusNode.textContent='Welcome. One Soul Coin has been added for today’s visit.';
+    }else{
+      statusNode.textContent='You have already collected today’s visit point. Welcome back.';
+    }
+    countNode.textContent=String(count);
+  }catch(error){
+    countNode.textContent='—';
+    statusNode.textContent='Your browser has blocked local storage. You can still explore and contact MercySoul normally.';
+  }
+})();
 </script>
 </body>
 </html>
