@@ -19,7 +19,7 @@ Add these as **Preview-only**, scoped to branch \`feat/paystack-secure-checkout-
 - \`PAYSTACK_WEBHOOK_SECRET\`: Paystack test webhook signing secret beginning \`whsec_\`.
 - Existing server-side Supabase variables must also be available to this branch: \`SUPABASE_URL\`, \`SUPABASE_SERVICE_ROLE_KEY\`, \`ADMIN_API_TOKEN\`.
 
-Do not paste secret values into chat, source files, GitHub, browser code, or logs. Never add the live key to a preview deployment. The application refuses a live key outside the production environment and refuses a test key in production.
+Do not paste secret values into chat, source files, GitHub, browser code, or logs. The preview runtime now boots without the production-only AI/admin credentials; protected quote creation remains locked until a branch-specific admin token and Supabase service-role key are set. Never add the live Paystack key to a preview deployment. The application refuses a live key outside the production environment and refuses a test key in production.
 
 ## Paystack dashboard — test mode
 
