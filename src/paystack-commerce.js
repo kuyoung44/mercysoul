@@ -228,14 +228,21 @@ function checkModeForDeployment() {
 
 function rateLimit(req, res, next) {
   const now = Date.now();
-  const key = clean(req.ip || req.socket?.remoteAddress || 'unknown', 80);
+  // Limit each quote reference independently so one shared proxy IP cannot
+  // throttle every customer on a serverless deployment.
+  const key = safeReference(req.body?.reference) || 'invalid-quote-reference';
+  if (initAttempts.size > 5000) {
+    for (const [entryKey, entryValue] of initAttempts) {
+      if (now - entryValue.startedAt >= RATE_WINDOW_MS) initAttempts.delete(entryKey);
+    }
+  }
   const entry = initAttempts.get(key);
   if (!entry || now - entry.startedAt >= RATE_WINDOW_MS) {
     initAttempts.set(key, { startedAt: now, count: 1 });
     return next();
   }
   entry.count += 1;
-  if (entry.count > RATE_LIMIT) return res.status(429).json({ ok: false, error: 'Too many checkout attempts. Please wait a minute.' });
+  if (entry.count > RATE_LIMIT) return res.status(429).json({ ok: false, error: 'Too many checkout attempts for this quote. Please wait a minute.' });
   return next();
 }
 
