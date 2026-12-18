@@ -70,7 +70,7 @@ export function personalBotStatus() {
     humanAgency: true,
     conversationMode: 'NATURAL CONVERSATION MODE v1.0',
     privacy: 'minimal-data by default',
-    modelConfigured: Boolean(process.env.OPENAI_API_KEY || process.env.MERCYSOUL_PERSONAL_API_KEY)
+    modelConfigured: Boolean(process.env.MERCYSOUL_PERSONAL_API_KEY || process.env.OPENAI_API_KEY)
   };
 }
 
@@ -80,9 +80,8 @@ export async function runPersonalBot({ message, sessionId, userId } = {}) {
 
   const key = sessionKey({ sessionId, userId });
   let history = trimHistory(sessions.get(key) || []);
-  const client = process.env.OPENAI_API_KEY
-    ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY })
-    : null;
+  const apiKey = process.env.MERCYSOUL_PERSONAL_API_KEY || process.env.OPENAI_API_KEY;
+  const client = apiKey ? new OpenAI({ apiKey }) : null;
 
   // Handle ordinary social turns directly so they remain natural even when no
   // model is configured; substantive requests continue through the normal path.
