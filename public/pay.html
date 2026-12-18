@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#080807">
+  <meta name="description" content="Pay an approved MercySoul Dominion project quote securely through Paystack.">
+  <title>Pay an approved quote | MercySoul Dominion</title>
+  <style>
+    :root{color-scheme:dark;--bg:#080807;--panel:#14130f;--gold:#e7c45b;--text:#f5f1e7;--muted:#b8b2a3;--line:#393326}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% 0,#28200d 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+    main{width:min(100% - 32px,680px);margin:8vh auto;padding:clamp(22px,5vw,42px);border:1px solid var(--line);border-radius:22px;background:rgba(20,19,15,.96);box-shadow:0 24px 80px #0008}
+    .mark{color:var(--gold);letter-spacing:.18em;font-size:.78rem;font-weight:700}h1{font:500 clamp(2rem,7vw,3.5rem)/1.05 Georgia,serif;margin:18px 0}p{color:var(--muted)}label{display:block;margin:24px 0 8px;font-weight:650}input{width:100%;padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#090908;color:var(--text);font:inherit}
+    button{width:100%;border:0;border-radius:999px;padding:16px;margin-top:18px;background:var(--gold);color:#171307;font:700 1rem system-ui;cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
+    .summary{display:none;border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:22px}.summary strong{color:var(--gold)}.status{min-height:48px;margin-top:18px;color:var(--gold)}.fine{font-size:.88rem;border-top:1px solid var(--line);padding-top:18px;margin-top:28px}
+    a{color:var(--gold)}.back{display:inline-block;margin-top:24px}
+  </style>
+</head>
+<body>
+<main>
+  <div class="mark">MERCYSOUL DOMINION · SECURE CHECKOUT</div>
+  <h1>Pay an approved project quote.</h1>
+  <p>Use the unique reference on the quote you received from MercySoul. The amount is retrieved from our server; you cannot change it on this page.</p>
+  <section class="summary" id="summary" aria-live="polite">
+    <div>Service: <strong id="service">—</strong></div>
+    <div>Amount: <strong id="amount">—</strong></div>
+    <div>Payment status: <strong id="paymentStatus">—</strong></div>
+  </section>
+  <form id="paymentForm">
+    <label for="reference">Quote reference</label>
+    <input id="reference" name="reference" autocomplete="off" maxlength="100" placeholder="MSQ-..." required>
+    <button id="payButton" type="submit" disabled>Continue to Paystack</button>
+  </form>
+  <div class="status" id="status" role="status" aria-live="polite">Checking secure checkout availability…</div>
+  <p class="fine">Your payment details are entered on Paystack's hosted checkout, not on this website. MercySoul confirms payment with Paystack before marking an order paid. Never pay twice if a confirmation is delayed; contact us with your quote reference.</p>
+  <a class="back" href="/portfolio.html">← Return to MercySoul Dominion</a>
+</main>
+<script>
+(() => {
+  const form = document.getElementById('paymentForm');
+  const referenceInput = document.getElementById('reference');
+  const button = document.getElementById('payButton');
+  const status = document.getElementById('status');
+  const summary = document.getElementById('summary');
+  const params = new URLSearchParams(location.search);
+  referenceInput.value = params.get('reference') || '';
+  const money = value => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
+  const unwrapApiResponse = payload => {
+    let result = payload;
+    for (let depth = 0; depth < 2 && result && typeof result === 'object' && result.data && typeof result.data === 'object'; depth += 1) {
+      result = result.data;
+    }
+    return result;
+  };
+  let checkoutEnabled = false;
+
+  async function loadQuote() {
+    const reference = referenceInput.value.trim();
+    if (!reference) { status.textContent = 'Enter the reference from your approved MercySoul quote.'; return; }
+    status.textContent = 'Looking up your approved quote…';
+    try {
+      const response = await fetch('/api/payments/orders/' + encodeURIComponent(reference), { headers: { Accept: 'application/json' } });
+      const result = unwrapApiResponse(await response.json());
+      if (!response.ok || !result?.ok) throw new Error(result?.error || 'Quote could not be found.');
+      document.getElementById('service').textContent = result.order.service;
+      document.getElementById('amount').textContent = money(result.order.amountNgn);
+      document.getElementById('paymentStatus').textContent = result.order.status;
+      summary.style.display = 'block';
+      if (result.order.status !== 'pending') {
+        button.disabled = true;
+        status.textContent = result.order.status === 'paid' ? 'This quote has already been paid. Thank you.' : 'This quote is not currently awaiting payment.';
+      } else {
+        button.disabled = !checkoutEnabled;
+        status.textContent = checkoutEnabled ? 'Quote verified. Continue to Paystack when ready.' : 'Quote found. Checkout is awaiting secure Paystack test-key setup for this preview.';
+      }
+    } catch (error) {
+      summary.style.display = 'none';
+      button.disabled = true;
+      status.textContent = error.message;
+    }
+  }
+
+  fetch('/api/payments/status').then(response => response.json()).then(payload => {
+    const result = unwrapApiResponse(payload);
+    checkoutEnabled = Boolean(result?.payments?.checkoutEnabled);
+    if (!checkoutEnabled) {
+      button.disabled = true;
+      const payments = result?.payments || {};
+      if (payments.environment === 'unconfigured' && payments.secretConfigured) {
+        status.textContent = 'A Paystack key is present but is not recognized as a secret key. For this preview, set the Paystack Test Secret Key (starts with sk_test_) in the Vercel Preview environment, then redeploy. No payment can be taken here.';
+      } else if (!payments.databaseConfigured) {
+        status.textContent = 'Payment storage is not configured for this preview. No payment can be taken here.';
+      } else {
+        status.textContent = 'Secure checkout is not configured on this preview yet. No payment can be taken here.';
+      }
+    } else {
+      button.disabled = false;
+      status.textContent = 'Secure Paystack checkout is ready. Enter your approved quote reference.';
+    }
+    if (referenceInput.value) loadQuote();
+  }).catch(() => {
+    button.disabled = true;
+    status.textContent = 'Payment status is temporarily unavailable. Please try again later.';
+  });
+
+  referenceInput.addEventListener('change', loadQuote);
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const reference = referenceInput.value.trim();
+    if (!reference || !checkoutEnabled) return;
+    button.disabled = true;
+    status.textContent = 'Preparing your secure Paystack checkout…';
+    try {
+      const response = await fetch('/api/payments/paystack/initialize', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ reference })
+      });
+      const result = unwrapApiResponse(await response.json());
+      if (!response.ok || !result?.ok || !result?.authorizationUrl) throw new Error(result?.error || 'Checkout could not be started.');
+      status.textContent = 'Opening Paystack hosted checkout…';
+      location.assign(result.authorizationUrl);
+    } catch (error) {
+      button.disabled = false;
+      status.textContent = error.message;
+    }
+  });
+})();
+</script>
+</body>
+</html>
