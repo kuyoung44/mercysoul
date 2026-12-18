@@ -1,0 +1,213 @@
+{
+  "schemaVersion": "1.0.0",
+  "name": "MercySoul Digital Core",
+  "institution": "MercySoul Dominion",
+  "founderSteward": "Anuoluwapo Adeoye",
+  "purpose": "A modular, governed software core for the MercySoul Dominion ecosystem; hardware-ready by adapter design, not a physical chip.",
+  "repository": "https://github.com/kuyoung44/mercysoul",
+  "deployment": {
+    "sourceControl": "GitHub",
+    "hosting": "Vercel",
+    "primaryProject": "mercysoul",
+    "incomePortfolioProject": "mercysoul-income-portfolio",
+    "dataPlatform": "Supabase",
+    "supabaseProject": "MercySoul-os",
+    "releaseMode": "preview-first"
+  },
+  "versions": {
+    "registry": "1.0.0",
+    "constitution": "3.0.0",
+    "engine": "1.0.0"
+  },
+  "lifecycle": [
+    "RECEIVE",
+    "ROUTE",
+    "THINK",
+    "PLAN",
+    "GUARDIAN",
+    "APPROVE",
+    "EXECUTE",
+    "VERIFY",
+    "RECOVER",
+    "RECORD"
+  ],
+  "invariants": [
+    "No approval means no consequential execution.",
+    "Identity, authentication, authorization, and approval are distinct.",
+    "No secrets in public manifests or browser storage.",
+    "Third-party systems remain under their owners' authority.",
+    "Production release requires explicit approval and verified evidence.",
+    "Hardware adapters cannot bypass cloud or local governance."
+  ],
+  "modules": [
+    {
+      "id": "dominion-identity",
+      "name": "MercySoul Dominion",
+      "domain": "institution",
+      "status": "documented",
+      "responsibility": "Parent identity, mission, brand, principles, stewardship and legacy.",
+      "source": [
+        "README.md",
+        "brand.html",
+        "public/principles.html"
+      ]
+    },
+    {
+      "id": "mercy-os",
+      "name": "MercySoul OS",
+      "domain": "runtime",
+      "status": "source-implemented",
+      "responsibility": "Application runtime, APIs, request routing and system composition.",
+      "source": [
+        "server.js",
+        "agent-bootstrap.js",
+        "src/os-core.js"
+      ]
+    },
+    {
+      "id": "vision-brain",
+      "name": "MercySoul Vision Brain",
+      "domain": "intelligence",
+      "status": "source-implemented-preview-verification-pending",
+      "responsibility": "AI reasoning, creative assistance, research and tool orchestration.",
+      "source": [
+        "src/vision-brain/",
+        "src/ai/"
+      ]
+    },
+    {
+      "id": "agent-orchestration",
+      "name": "Agent and Orchestration Layer",
+      "domain": "intelligence",
+      "status": "source-implemented",
+      "responsibility": "Structured agent workflows and controlled tool routing.",
+      "source": [
+        "src/agent/",
+        "src/orchestrator/"
+      ]
+    },
+    {
+      "id": "guardian-governance",
+      "name": "Guardian and Governance",
+      "domain": "governance",
+      "status": "source-implemented",
+      "responsibility": "Policy evaluation, scoped authorization, approval and audit boundaries.",
+      "source": [
+        "src/governance/",
+        "src/dominion-governance-engine.js"
+      ]
+    },
+    {
+      "id": "safety-moderation",
+      "name": "Safety and Moderation",
+      "domain": "safety",
+      "status": "source-implemented",
+      "responsibility": "Moderation, watchtower controls, sealed gates and review workflows.",
+      "source": [
+        "src/dominion-moderation.js",
+        "src/watchtower.js",
+        "src/sealed-gate.js"
+      ]
+    },
+    {
+      "id": "execution-control",
+      "name": "Execution Control Plane",
+      "domain": "execution",
+      "status": "source-implemented",
+      "responsibility": "Separates plan from execution and requires scoped approval for consequential actions.",
+      "source": [
+        "src/engine/"
+      ]
+    },
+    {
+      "id": "command-centre",
+      "name": "Founder Command Centre",
+      "domain": "operations",
+      "status": "source-implemented-preview-verification-pending",
+      "responsibility": "Private, read-only overview of assets, evidence, approvals and health.",
+      "source": [
+        "public/command-centre.html",
+        "src/command-centre-read-model.js"
+      ]
+    },
+    {
+      "id": "durable-memory-data",
+      "name": "Durable Data and Evidence",
+      "domain": "data",
+      "status": "source-implemented-preview-verification-pending",
+      "responsibility": "Supabase persistence, health probes and event evidence.",
+      "source": [
+        "src/supabase.js"
+      ]
+    },
+    {
+      "id": "creation-services",
+      "name": "Creation and Client Services",
+      "domain": "services",
+      "status": "source-implemented",
+      "responsibility": "Creative production, websites, AI assistants and automation service workflows.",
+      "source": [
+        "src/"
+      ]
+    },
+    {
+      "id": "income-stewardship",
+      "name": "Income and Stewardship",
+      "domain": "commerce",
+      "status": "source-implemented-payment-verification-pending",
+      "responsibility": "Quotes, service records, KYC/payment gates and revenue evidence.",
+      "source": [
+        "src/divine-income.js",
+        "src/kyc-payment-gate.js"
+      ]
+    },
+    {
+      "id": "external-connectors",
+      "name": "Permissioned Integrations",
+      "domain": "integrations",
+      "status": "adapter-dependent",
+      "responsibility": "Connects only services for which credentials, scopes and user consent exist.",
+      "source": [
+        "src/google-oauth.js",
+        "src/smartthings.js"
+      ]
+    },
+    {
+      "id": "hardware-adapter-boundary",
+      "name": "Future Hardware Interface",
+      "domain": "hardware",
+      "status": "planned-interface-only",
+      "responsibility": "Versioned local compute adapter; no physical chip or device driver is claimed.",
+      "contract": [
+        "identity",
+        "capabilities",
+        "input",
+        "policy",
+        "result",
+        "audit"
+      ]
+    }
+  ],
+  "verification": {
+    "sourceInventory": "recorded",
+    "ciBaseline": "five workflows passed on parent Command Centre revision",
+    "previewDeployment": "READY deployment exists; protected preview",
+    "liveRouteAuthorization": "not yet verified",
+    "deployedSupabaseRestPath": "not yet verified",
+    "paymentCompletion": "not certified by this registry",
+    "productionRelease": "not authorized"
+  },
+  "safety": {
+    "externalMutationDefault": false,
+    "previewFirst": true,
+    "productionReleaseRequiresExplicitApproval": true,
+    "secretsInManifest": false
+  },
+  "hardware": {
+    "physicalChipBuilt": false,
+    "hardwareDriversImplemented": false,
+    "adapterContractDefined": true,
+    "futureCompatible": true
+  },
+  "updatedAt": "2026-12-18"
+}
