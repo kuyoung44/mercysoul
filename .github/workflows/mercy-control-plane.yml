@@ -47,14 +47,14 @@ jobs:
           node --input-type=module <<'NODE'
           import { readFileSync } from 'node:fs';
           const source = readFileSync('src/engine/kernel.js', 'utf8');
-          const match = source.match(/export const ENGINE_LIFECYCLE\\s*=\\s*Object\\.freeze\\(\\s*\\[([\\s\\S]*?)\\]\\s*\\);/);
+          const match = source.match(/export const ENGINE_LIFECYCLE\s*=\s*Object\.freeze\(\s*\[([\s\S]*?)\]\s*\);/);
           if (!match) throw new Error('ENGINE_LIFECYCLE declaration not found');
           const actual = [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]);
           const expected = ['STOP', 'VERIFY', 'AUTHORIZE', 'EXECUTE', 'VERIFY_RESULT', 'AUDIT'];
           if (JSON.stringify(actual) !== JSON.stringify(expected)) {
             throw new Error(`Unexpected engine lifecycle: ${JSON.stringify(actual)}`);
           }
-          if (!/aiIsComponent:\\s*true/.test(source)) {
+          if (!/aiIsComponent:\s*true/.test(source)) {
             throw new Error('Engine contract must declare aiIsComponent: true');
           }
           console.log('Engine contract verified.');
@@ -109,7 +109,7 @@ jobs:
 
   execute:
     name: Authorized execution probe
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.execute }}
+    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.execute && needs.verify.result == 'success' && (needs.render.result == 'success' || needs.render.result == 'skipped') && (needs.vercel.result == 'success' || needs.vercel.result == 'skipped') }}
     needs: [verify, render, vercel]
     runs-on: ubuntu-latest
     environment: production
