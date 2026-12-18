@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="theme-color" content="#090909">
+<title>MercySoul Dominion — Command Centre</title>
+<style>
+:root{color-scheme:dark;--bg:#090909;--panel:#121212;--line:#303030;--gold:#e7bd57;--text:#f5f1e8;--muted:#aaa49a;--green:#9bd7a5;--red:#ff9c91}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -15%,#302515 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{width:min(1120px,100% - 32px);margin:0 auto;padding:28px 0 64px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;border-bottom:1px solid var(--line);padding-bottom:22px;margin-bottom:22px}
+.eyebrow{color:var(--gold);font-size:.75rem;letter-spacing:.18em;text-transform:uppercase;font-weight:700}h1{font-size:clamp(1.65rem,5vw,2.6rem);line-height:1.08;margin:.45rem 0}.sub{color:var(--muted);max-width:680px;margin:0}.seal{border:1px solid #80652d;color:var(--gold);border-radius:999px;padding:7px 11px;font-size:.72rem;white-space:nowrap}
+.access,.metric,.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:15px;min-width:0}.access{border-radius:16px;padding:18px;margin:22px 0}.access-row{display:flex;gap:10px;flex-wrap:wrap}.access input{flex:1;min-width:190px;background:#080808;border:1px solid #49443a;border-radius:9px;padding:12px;color:var(--text);font:inherit}
+button{border:1px solid var(--gold);border-radius:9px;background:var(--gold);color:#17120a;padding:11px 16px;font-weight:750;font:inherit;cursor:pointer}button.secondary{background:transparent;color:var(--gold)}button:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hint,.muted{color:var(--muted);font-size:.88rem}.status{margin-top:10px;min-height:1.4em;color:var(--muted)}.status.error{color:var(--red)}.status.good{color:var(--green)}#workspace[hidden]{display:none}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px}h2{font-size:1.12rem;margin:0}.meta{color:var(--muted);font-size:.82rem}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.metric span{display:block;color:var(--muted);font-size:.8rem}.metric strong{display:block;font-size:1.8rem;line-height:1.2;margin-top:5px}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card h3{font-size:1rem;margin:0 0 7px}.card p{margin:6px 0;color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}.pill{display:inline-block;border:1px solid #5d4b27;color:var(--gold);border-radius:999px;padding:3px 8px;font-size:.72rem;margin:2px 0 8px}.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.empty{padding:18px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}a{color:var(--gold);text-decoration:none}a:hover{text-decoration:underline}.sources{display:flex;gap:8px;flex-wrap:wrap}.source{border:1px solid var(--line);border-radius:8px;padding:6px 9px;font-size:.78rem;color:var(--muted)}
+footer{border-top:1px solid var(--line);margin-top:36px;padding-top:18px;color:var(--muted);font-size:.8rem}@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.list{grid-template-columns:1fr}header{display:block}.seal{display:inline-block;margin-top:14px}}@media(max-width:380px){main{width:calc(100% - 22px)}.grid{gap:8px}.metric,.card{padding:12px}.metric strong{font-size:1.5rem}}
+</style></head>
+<body><main>
+<header><div><div class="eyebrow">MercySoul Dominion · Sovereignty 02</div><h1>Command Centre</h1><p class="sub">A private, read-only view of institutional assets, operational evidence and decisions awaiting review.</p></div><div class="seal">READ-ONLY · FOUNDER ACCESS</div></header>
+<section class="access"><h2>Secure access</h2><p class="hint">Enter the existing administrator access token. It is held in this page's memory only and is not saved to browser storage.</p>
+<form id="access-form" class="access-row"><input id="admin-token" type="password" autocomplete="current-password" placeholder="Administrator token" aria-label="Administrator token" required><button type="submit">Open Command Centre</button><button id="refresh" class="secondary" type="button" hidden>Refresh</button><button id="lock" class="secondary" type="button" hidden>Lock</button></form>
+<div id="status" class="status" role="status" aria-live="polite">Private records remain hidden until authentication succeeds.</div></section>
+<div id="workspace" hidden><div class="row"><span class="pill">Authenticated · read-only session</span><span id="generated" class="meta"></span></div>
+<div class="section-head"><h2>Institutional overview</h2><span class="meta">Latest available snapshot</span></div><section id="metrics" class="grid" aria-label="Overview metrics"></section>
+<div class="section-head"><h2>Persistence and service health</h2><span id="health-pill" class="pill">Checking</span></div><section id="health" class="card"></section>
+<div class="section-head"><h2>Asset register</h2><span class="meta">Recorded assets · evidence linked</span></div><section id="assets" class="list"></section>
+<div class="section-head"><h2>Evidence journal</h2><span class="meta">Latest recorded events</span></div><section id="evidence" class="list"></section>
+<div class="section-head"><h2>Approval queue</h2><span class="pill">No execution controls</span></div><section id="approvals" class="list"></section>
+<div class="section-head"><h2>Connected record sources</h2></div><section id="sources" class="sources"></section></div>
+<footer>MercySoul Dominion · Independent by design. Accountable by principle. This interface cannot approve, execute, publish, spend, or change records.</footer>
+</main>
+<script>
+(() => {
+const form=document.getElementById('access-form'),tokenInput=document.getElementById('admin-token'),statusEl=document.getElementById('status'),workspace=document.getElementById('workspace'),refreshButton=document.getElementById('refresh'),lockButton=document.getElementById('lock');let sessionToken='';
+const el=(tag,cls,txt)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(txt!==undefined)n.textContent=String(txt);return n;};
+const setStatus=(msg,kind)=>{statusEl.textContent=msg;statusEl.className='status '+(kind||'');};
+const safeDate=v=>{if(!v)return 'Not recorded';const d=new Date(v);return Number.isNaN(d.getTime())?'Not recorded':d.toLocaleString();};
+const card=(title,state,details,url,label)=>{const box=el('article','card');box.append(el('span','pill',state||'unverified'),el('h3','',title||'Untitled'),el('p','',details||'No description recorded.'));if(url){const a=el('a','',label||'Open evidence');a.href=url;a.target='_blank';a.rel='noopener noreferrer';box.append(a);}return box;};
+function render(data){
+document.getElementById('generated').textContent='Updated '+safeDate(data.generatedAt);const metrics=document.getElementById('metrics');metrics.replaceChildren();
+[['Assets',data.overview?.assets??0],['Evidence entries',data.overview?.evidenceEntries??0],['Pending approvals',data.overview?.pendingApprovals??0],['Durable writes',data.persistence?.durableWriteVerified?'Verified':'Not verified']].forEach(([label,value])=>{const b=el('div','metric');b.append(el('span','',label),el('strong','',value));metrics.append(b);});
+const h=document.getElementById('health'),state=data.persistence||{},verified=state.durableWriteVerified===true;h.replaceChildren();const hp=document.getElementById('health-pill');hp.textContent=verified?'Durable writes verified':'Persistence not verified';hp.style.color=verified?'var(--green)':'var(--red)';
+h.append(el('h3','',state.healthState||'Unknown'),el('p','', 'Configured: '+(state.configured?'yes':'no')+' · Reachable: '+(state.reachable?'yes':'no')+' · Durable write/read-back: '+(verified?'passed':'not passed')),el('p','muted','Last verified: '+safeDate(state.lastVerifiedAt)+' · Probe latency: '+(state.latencyMs==null?'unknown':state.latencyMs+' ms')+' · Error: '+(state.errorCode||'none reported')));
+const assets=document.getElementById('assets');assets.replaceChildren();(data.assets||[]).forEach(a=>assets.append(card(a.name,a.status,a.category+' · '+a.ownershipBasis,a.evidence,'View source evidence')));
+const evidence=document.getElementById('evidence');evidence.replaceChildren();if(!(data.evidence||[]).length)evidence.append(el('div','empty','No evidence entries are available in the connected audit tables yet.'));
+(data.evidence||[]).forEach(i=>evidence.append(card(i.type||'Recorded event',i.source,safeDate(i.at)+' · '+(i.actor||'unknown actor')+' · '+(i.reference||'no reference')+' · '+JSON.stringify(i.payload||{}))));
+const approvals=document.getElementById('approvals');approvals.replaceChildren();if(!(data.approvals||[]).length)approvals.append(el('div','empty','No decisions are currently waiting in the approval queue, or the queue source is unavailable.'));
+(data.approvals||[]).forEach(i=>approvals.append(card(i.action||'Action requires review',i.riskLevel||'risk unclassified',(i.scope||'Scope not recorded')+' · '+(i.reason||'No reason recorded')+' · '+(i.actor||'unknown actor')+' · '+safeDate(i.createdAt))));
+const sources=document.getElementById('sources');sources.replaceChildren();Object.entries(data.sources||{}).forEach(([name,available])=>sources.append(el('span','source',name+': '+(available?'available':'unavailable'))));
+}
+async function load(){if(!sessionToken)return;setStatus('Loading the private read model…');try{const response=await fetch('/api/command-centre/overview',{method:'GET',headers:{Authorization:'Bearer '+sessionToken,Accept:'application/json'},cache:'no-store'});const payload=await response.json();if(!response.ok||payload.success===false){if(response.status===401){sessionToken='';workspace.hidden=true;refreshButton.hidden=true;lockButton.hidden=true;setStatus('Access was not accepted. Re-enter the administrator token.','error');}else setStatus(payload.error||'The read model is unavailable.','error');return;}render(payload.data||payload);workspace.hidden=false;refreshButton.hidden=false;lockButton.hidden=false;tokenInput.value='';setStatus('Authenticated. Records are displayed read-only.','good');}catch{setStatus('Could not reach the Command Centre. Try again when the service is available.','error');}}
+form.addEventListener('submit',e=>{e.preventDefault();sessionToken=tokenInput.value.trim();if(!sessionToken){setStatus('Enter the administrator token.','error');return;}load();});
+refreshButton.addEventListener('click',load);lockButton.addEventListener('click',()=>{sessionToken='';workspace.hidden=true;refreshButton.hidden=true;lockButton.hidden=true;tokenInput.value='';setStatus('Session locked. Private records are hidden.');});
+})();
+</script></body></html>
