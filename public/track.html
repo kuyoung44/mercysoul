@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080807"><meta name="robots" content="noindex,nofollow">
+<title>Track your MercySoul order</title>
+<style>
+:root{color-scheme:dark;--bg:#080807;--panel:#14130f;--gold:#e7c45b;--text:#f5f1e7;--muted:#b8b2a3;--line:#393326}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 0,#28200d 0,transparent 42%),var(--bg);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+main{width:min(100% - 32px,680px);margin:8vh auto;padding:clamp(22px,5vw,42px);border:1px solid var(--line);border-radius:22px;background:rgba(20,19,15,.96)}
+.mark{color:var(--gold);letter-spacing:.16em;font-size:.78rem;font-weight:700}h1{font:500 clamp(2rem,7vw,3rem)/1.05 Georgia,serif;margin:18px 0}p{color:var(--muted)}
+label{display:block;margin:24px 0 8px;font-weight:650}input{width:100%;padding:15px;border:1px solid var(--line);border-radius:12px;background:#090908;color:var(--text);font:inherit}
+button{width:100%;border:0;border-radius:999px;padding:15px;margin-top:16px;background:var(--gold);color:#171307;font:700 1rem system-ui;cursor:pointer}
+.panel{display:none;margin-top:24px;padding:18px;border:1px solid var(--line);border-radius:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.k{font-size:.82rem;color:var(--muted)}.v{font-weight:700;color:var(--gold);overflow-wrap:anywhere}.status{margin-top:18px;min-height:48px;color:var(--gold)}.timeline{margin:22px 0 0;padding:0;list-style:none}.timeline li{padding:10px 0;border-bottom:1px solid var(--line)}.fine{font-size:.88rem;border-top:1px solid var(--line);padding-top:18px;margin-top:26px}a{color:var(--gold)}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body><main>
+<div class="mark">MERCYSOUL DOMINION · ORDER TRACKING</div>
+<h1>Follow your project.</h1>
+<p>Enter the private quote reference supplied by MercySoul. This page reads payment status from the server; it cannot accept or change a payment.</p>
+<form id="lookup"><label for="reference">Quote reference</label><input id="reference" maxlength="100" autocomplete="off" placeholder="MSQ-..." required><button type="submit">Check order status</button></form>
+<div class="status" id="status" role="status" aria-live="polite">Your order status will appear here.</div>
+<section class="panel" id="panel" aria-live="polite">
+<div class="grid">
+<div><div class="k">Reference</div><div class="v" id="ref">—</div></div>
+<div><div class="k">Service</div><div class="v" id="service">—</div></div>
+<div><div class="k">Quote total</div><div class="v" id="amount">—</div></div>
+<div><div class="k">Payment status</div><div class="v" id="payment">—</div></div>
+</div>
+<ul class="timeline"><li id="paymentStep">Payment: awaiting server confirmation.</li><li>Service fulfilment: MercySoul will communicate the next delivery milestone separately.</li></ul>
+</section>
+<p class="fine">A receipt, screenshot or browser message does not confirm payment. MercySoul confirms Paystack payments directly with Paystack. If confirmation is delayed, do not pay again; contact MercySoul and provide your reference. This preview currently tracks the payment state only, not a live delivery schedule.</p>
+<p><a href="/pay.html">Return to secure checkout</a> · <a href="/portfolio.html">MercySoul Dominion</a></p>
+</main>
+<script>
+(() => {
+const form=document.getElementById('lookup'), input=document.getElementById('reference'), status=document.getElementById('status'), panel=document.getElementById('panel');
+const params=new URLSearchParams(location.search);input.value=params.get('reference')||'';
+const unwrap=p=>{let r=p;for(let i=0;i<2&&r&&typeof r==='object'&&r.data&&typeof r.data==='object';i++)r=r.data;return r};
+const money=n=>new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(n);
+async function load(){
+ const ref=input.value.trim();if(!ref){status.textContent='Enter the reference from your MercySoul quote.';return}
+ status.textContent='Checking your order with MercySoul…';panel.style.display='none';
+ try{
+  const response=await fetch('/api/payments/orders/'+encodeURIComponent(ref),{headers:{Accept:'application/json', 'Cache-Control':'no-store'}});
+  const result=unwrap(await response.json());
+  if(!response.ok||!result?.ok)throw new Error(result?.error||'Order status is unavailable.');
+  const o=result.order;document.getElementById('ref').textContent=o.reference;
+  document.getElementById('service').textContent=o.service;
+  document.getElementById('amount').textContent=money(o.amountNgn);
+  document.getElementById('payment').textContent=o.status;
+  document.getElementById('paymentStep').textContent='Payment: '+String(o.status).replaceAll('_',' ')+'.';
+  panel.style.display='block';status.textContent='Status retrieved from the MercySoul payment backend.';
+ }catch(e){status.textContent=e.message}
+}
+form.addEventListener('submit',e=>{e.preventDefault();load()});
+if(input.value)load();
+})();
+</script></body></html>
