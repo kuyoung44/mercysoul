@@ -1,10 +1,9 @@
 name: MercySoul Revolution Deploy
-# Production deploys only from main/master after both security and test gates pass.
-# Pull requests run validation but never deploy production.
+# Validate every branch; production deployment is restricted to main/master after all gates pass.
 
 on:
   push:
-    branches: [main, master]
+    branches: ['**']
   pull_request:
     branches: [main, master]
   workflow_dispatch:
@@ -74,7 +73,7 @@ jobs:
     name: Deploy to Vercel
     runs-on: ubuntu-latest
     needs: [security, test]
-    if: ${{ success() && github.event_name != 'pull_request' }}
+    if: ${{ success() && github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/master') }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
