@@ -30,9 +30,38 @@ These are proposed moderated starting prices, rounded for clear international pr
 - Do not begin chargeable work until the customer approves the written scope and quote.
 - Treat these prices as proposed starting points; review after real enquiries, delivery costs, customer feedback, and sustainable margins are measured.
 
-## Payment policy — cryptocurrency only
+## Payment gate — bank transfer + cryptocurrency, with verified tracking
 
-**Accepted payment method: cryptocurrency only.** Do not advertise or accept bank transfers, cards, or fiat payment methods under this policy. Before a customer pays, issue a written invoice specifying the accepted asset, exact network, amount, and verified recipient address. Never invent or reuse an unverified wallet address. Confirm invoice authenticity through the official MercySoul contact route; crypto transfers may be irreversible. Mark an order paid only after independent transaction verification and required confirmations. This policy does not by itself configure a wallet, payment processor, webhook, or automatic payment verification.
+The intended customer-facing gate supports two payment rails, subject to destination authorization and compliance review:
+- **Bank transfer** to a founder-approved receiving account.
+- **Cryptocurrency** to a founder-approved wallet, with the exact asset and network stated per invoice.
+
+Do not publish a bank account number or wallet address until the founder explicitly approves the exact destination and it has been verified. The system must not invent or infer payment destinations. A provider integration or manual reconciliation process must verify actual receipt; customer screenshots and browser-submitted status are not sufficient to mark an order paid.
+
+### Required flow
+1. Issue a quote and unique order/payment reference.
+2. Customer reviews scope, amount, currency, fees, expiry and cancellation/refund terms, then approves.
+3. Customer chooses an enabled payment rail and receives exact instructions.
+4. Record submitted payment as pending / under review, never paid merely because evidence was uploaded.
+5. Verify bank settlement through an authorized bank/provider source, or verify crypto transaction on the correct chain, asset, destination, amount and required confirmations.
+6. Mark payment confirmed only after server-side verification and write an immutable audit event.
+7. Unlock fulfilment only after payment confirmation and applicable approval.
+8. Let the customer follow a protected status page showing payment and delivery progress separately.
+
+### Customer-visible states
+QUOTE_AWAITING_APPROVAL → AWAITING_PAYMENT → PAYMENT_PENDING_REVIEW → PAYMENT_CONFIRMED → WORK_QUEUED → IN_PROGRESS → CUSTOMER_REVIEW → DELIVERED
+
+Terminal/exception states include EXPIRED, CANCELLED, PAYMENT_FAILED, DISPUTED, and REFUNDED. Enforce valid transitions; never permit customer-side status editing.
+
+### Security and acceptance requirements
+- Server-side verification, signed webhook validation where applicable, replay protection, idempotency, exact amount/currency/destination matching, and audit logs.
+- Unpredictable tracking tokens, rate limiting, minimal public status data, and no cross-customer data access.
+- Separate payment state from fulfilment state.
+- Founder approval required before adding/changing payout bank details, wallet addresses, payment providers, manual paid overrides, or refunds.
+- Never expose private keys, provider secrets, service-role keys, or sensitive account data in frontend code or Git.
+- Crypto instructions must clearly identify the asset/network and warn that transfers may be irreversible.
+- Live activation is blocked until the receiving destinations, applicable legal/compliance requirements, provider settlement route, and end-to-end test are verified.
+- This specification does not claim that bank reconciliation, crypto monitoring, Paystack, or automated tracking is currently connected.
 
 ## Customer-to-delivery workflow
 

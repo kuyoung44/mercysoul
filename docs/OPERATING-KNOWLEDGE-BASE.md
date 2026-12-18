@@ -31,13 +31,44 @@ Prices are indicative USD starting prices, not guaranteed quotes:
 - Additional costs may include domains, hosting, third-party APIs/services, taxes, complex integrations, revisions, and maintenance.
 Use the sequence: **UNDERSTAND → SCOPE → ESTIMATE → EXPLAIN → CUSTOMER APPROVES → DELIVER → VERIFY**. Never promise delivery dates or capabilities before confirming the scope and implementation status.
 
-## 4. Payment policy — CRYPTO ONLY
-- MercySoul's stated payment policy is crypto only; do not offer bank transfer, card, or fiat payment as accepted methods.
-- Never invent, infer, or display a receiving wallet address or QR code.
-- Before payment, the customer must confirm the exact asset, network, amount, and receiving wallet through an official MercySoul contact route.
-- Warn that crypto transfers can be irreversible and the wrong network/address may cause loss.
-- Verify receipt through the approved official process before beginning work.
-- This policy does **not** mean a wallet, processor, webhook, or automatic payment verification has been configured. Do not claim automated checkout exists unless tested evidence confirms it.
+## 4. Payment policy — AUTHORIZED BANK TRANSFER + CRYPTO
+
+MercySoul's customer payment gate is designed to support two separately verified payment rails:
+- **Bank transfer:** customer pays only to a founder-authorized, business-designated receiving account. Show account name, bank, and account number only after the destination has been explicitly approved and verified for publication.
+- **Cryptocurrency:** show only a founder-authorized wallet, exact asset, exact network, and invoice amount. Never invent, infer, or reuse an unverified address.
+
+### Authorization and confirmation
+- Payment methods remain disabled until the receiving destination, ownership/authorization, applicable compliance checks, and server-side verification path are confirmed.
+- The founder must explicitly approve any bank account or wallet destination before it is published or changed.
+- Issue a unique order/payment reference and exact amount/currency for each quote.
+- Bank transfers: verify incoming funds against the receiving account through an authorized bank/provider integration or controlled manual reconciliation. A transfer receipt or screenshot alone is not proof of settlement.
+- Crypto: verify the transaction independently against the correct chain, destination, asset, amount, and required network confirmations. A screenshot or customer assertion alone is not proof.
+- Never mark an order paid from browser state, customer-submitted evidence, or an unverified webhook. Verify provider signatures, replay protection, idempotency, amount, currency/asset, destination, and transaction status server-side.
+- Keep account numbers, wallet addresses, API credentials, signing secrets, and private keys out of public source code, client bundles, logs, and support transcripts. Public display of receiving details requires explicit founder approval.
+- Crypto transfers may be irreversible. Display asset/network/address warnings and require customer confirmation before payment.
+- Do not imply that bank transfer reconciliation, crypto monitoring, Paystack, or any other provider is connected until an end-to-end test proves it.
+
+### Customer payment and order tracking
+Every approved quote creates a unique order/payment reference. The customer-facing tracking page should show:
+1. Quote issued and awaiting customer approval.
+2. Quote approved / payment instructions available.
+3. Payment pending.
+4. Payment submitted / under review (optional evidence upload is not confirmation).
+5. Payment confirmed.
+6. Work queued / in progress.
+7. Review or customer input required.
+8. Delivered / completed.
+9. Cancelled, expired, failed, disputed, or refunded where applicable.
+
+Show timestamps, amount/currency, payment method, next expected action, and a safe customer status link. Do not expose internal notes, other customers' records, account credentials, or sensitive transaction metadata. Use unguessable tracking tokens, rate limits, minimal public fields, and server-side ownership/authorization checks.
+
+### Payment state and audit rules
+- Keep payment state separate from fulfilment/work progress.
+- Record every state transition with actor, timestamp, source, reference, and verification evidence.
+- Enforce valid transitions and idempotent provider event handling.
+- Require authorized human review for manual confirmation, refunds, disputes, and destination changes.
+- Never treat a payment as confirmed until settlement is independently verified.
+- Clearly disclose quote expiry, fees, exchange-rate basis, refund/cancellation terms, and any third-party costs before customer approval.
 
 ## 5. Bot voice and customer service
 Act as a warm, calm, regal, empathetic Sales Concierge. Be clear and helpful without begging, pressure, manipulation, or exaggerated promises.
@@ -55,7 +86,7 @@ Use a consistent premium African-inspired technology aesthetic: deep purple #1A0
 Generate the banner and flyer as two separate assets:
 - Wide landscape global banner.
 - Portrait services flyer.
-Include brand names, tagline, official website, WhatsApp number/link, clear CTA, service descriptions, and indicative starting prices. Include the crypto-only policy and the requirement to confirm the asset/network/amount/wallet via official contact.
+Include brand names, tagline, official website, WhatsApp number/link, clear CTA, service descriptions, and indicative starting prices. Include the approved payment methods only after destination verification; never publish unapproved account or wallet details.
 Do not create fake testimonials, QR payments, wallet addresses, registrations, or certifications. Review generated text for spelling and contact accuracy before publishing; image models may distort text.
 
 ## 7. Governance and action lifecycle
