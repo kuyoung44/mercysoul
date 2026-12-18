@@ -22,7 +22,8 @@ import { createTalismanOrder, divineIncomeStatus, isClientListAuthorized, listTa
 import { KYC_PAYMENT_PROTOCOL, kycPaymentStatus, requireVerifiedKyc } from './src/kyc-payment-gate.js';
 import { deploymentDirectiveStatus, listDeploymentReports, recordDeploymentReport } from './src/deployment-directive.js';
 import { createOAuthState, exchangeOAuthCode, listSmartThingsDevices, getSmartThingsLocations, sendSmartThingsCommand, smartThingsAuthorizeUrl, smartThingsStatus } from './src/smartthings.js';
-import { supabaseStatus, persistEventBestEffort } from './src/supabase.js';
+import { supabaseStatus, verifyDurablePersistence, persistEventBestEffort } from './src/supabase.js';
+import { readCommandCentreSnapshot } from './src/command-centre-read-model.js';
 import { createGoogleOAuthUrl, completeGoogleOAuth, disconnectGoogle, googleOAuthStatus } from './src/google-oauth.js';
 import gazeRouter from './src/gaze.js';
 import { omnipresentHelpStatus, evaluateHelpSignal } from './src/omnipresent-help.js';
@@ -298,8 +299,19 @@ const handleHerculesWebhook = (req, res) => {
 };
 
 app.get('/personal', (_req, res) => res.sendFile(fileURLToPath(new URL('./public/personal.html', import.meta.url))));
+app.get('/command-centre', (_req, res) => res.sendFile(fileURLToPath(new URL('./public/command-centre.html', import.meta.url))));
 app.get('/', (_req, res) => res.sendFile(ROOT_INDEX));
-app.get('/health', (_req, res) => { const db = supabaseStatus(); res.status(db.healthy ? 200 : 503).json({ ok: db.healthy, service: 'MercySoul OS', version: ENGINE_VERSION, serverRelease: SERVER_RELEASE, engine: MERCYSOUL_ENGINE.name, omnipresentHelp: omnipresentHelpStatus(), helpWebhook: HELP_WEBHOOK_PATH, supabase: db }); });
+app.get('/api/command-centre/overview', async (req, res) => {
+  const auth = requireAdminToken(req);
+  if (!auth.ok) return res.status(auth.configured ? 401 : 503).json({ ok: false, error: auth.configured ? 'Unauthorized' : 'ADMIN_API_TOKEN is not configured' });
+  try {
+    const snapshot = await readCommandCentreSnapshot({ persistenceStatus: supabaseStatus() });
+    return res.status(200).json({ ok: true, ...snapshot });
+  } catch {
+    return res.status(503).json({ ok: false, error: 'Command Centre read model is temporarily unavailable.' });
+  }
+});
+app.get('/health', async (_req, res) => { const db = await verifyDurablePersistence(); res.status(db.healthy ? 200 : 503).json({ ok: db.healthy, service: 'MercySoul OS', version: ENGINE_VERSION, serverRelease: SERVER_RELEASE, engine: MERCYSOUL_ENGINE.name, omnipresentHelp: omnipresentHelpStatus(), helpWebhook: HELP_WEBHOOK_PATH, supabase: db }); });
 app.get('/api/status', (_req, res) => res.json({ ...osStatus(), serverEngineVersion: ENGINE_VERSION, serverRelease: SERVER_RELEASE, engine: engineStatus(), moderationPolicyVersion: DOMINION_POLICY.version, instantJustice: INSTANT_JUSTICE_PROTOCOL, globalJurisdiction: globalJurisdictionStatus(), watchtower: watchtowerStatus(), obsessionShield: obsessionShieldStatus(), emotionalShield: emotionalShieldStatus(), governance: constitutionStatus(), relationshipContext: RELATIONSHIP_CONTEXT_POLICY, omnipresentHelp: omnipresentHelpStatus(), helpWebhook: HELP_WEBHOOK_PATH, herculesWebhook: HERCULES_WEBHOOK_PATH, magneticAttraction: magneticStatus(), divineIncome: divineIncomeStatus(), deploymentDirective: deploymentDirectiveStatus(), smartThings: smartThingsStatus(), googleOAuth: googleOAuthStatus(), supabase: supabaseStatus(), sealedGate: sealedGateStatus(), aiFraud: aiFraudStatus(), contentSuspension: contentSuspensionStatus(), kycPayment: kycPaymentStatus(), innerProtector: innerProtectorStatus() }));
 app.get('/api/auth/google', (_req, res) => { try { res.redirect(createGoogleOAuthUrl()); } catch (error) { res.status(503).json({ ok: false, error: error.message, googleOAuth: googleOAuthStatus() }); } });
 app.get('/api/auth/google/callback', async (req, res) => { try { const result = await completeGoogleOAuth(req.query?.code, req.query?.state); persistEventBestEffort({ eventType: 'google_oauth_connected', requestId: req.requestId, payload: { email: result.email, scope: result.scope, connectedAt: result.connectedAt } }); res.status(200).json({ ok: true, authenticated: true, provider: 'google', profile: { email: result.email, name: result.name, picture: result.picture, subject: result.subject }, scope: result.scope, googleOAuth: googleOAuthStatus(), message: 'Google authorization completed. Gmail access is enabled only when the configured OAuth scope explicitly includes it.' }); } catch (error) { res.status(400).json({ ok: false, authenticated: false, error: error.message, googleOAuth: googleOAuthStatus() }); } });
