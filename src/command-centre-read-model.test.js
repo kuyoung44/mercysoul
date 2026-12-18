@@ -24,7 +24,7 @@ test('Command Centre read model is read-only, summarizes approvals, and redacts 
         id: 'event-1',
         event_type: 'test_event',
         request_id: 'request-1',
-        payload: { decision: 'review', email: 'private@example.test', api_key: 'do-not-show' },
+        payload: { decision: 'review', email: 'private@example.test', api_key: 'do-not-show', note: 'contact private@example.test, Bearer supersecret, phone 08012345678' },
         created_at: '2026-12-18T10:00:00.000Z'
       }] };
     }
@@ -53,5 +53,6 @@ test('Command Centre read model is read-only, summarizes approvals, and redacts 
   assert.equal(result.approvals[0].action, 'production.deploy');
   assert.equal(result.evidence[0].payload.email, '[redacted]');
   assert.equal(result.evidence[0].payload.api_key, '[redacted]');
+  assert.equal(result.evidence[0].payload.note, 'contact [redacted email], Bearer [redacted], phone [redacted number]');
   assert.ok(calls.every((call) => call.method === 'GET'));
 });
