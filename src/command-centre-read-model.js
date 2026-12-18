@@ -97,7 +97,7 @@ export async function readCommandCentreSnapshot({ persistenceStatus } = {}) {
   ]);
 
   const evidence = [
-    ...events.rows.map((row) => ({ id: row.id, at: row.created_at, type: row.event_type, reference: sanitize(row.request_id), actor: 'system', payload: sanitize(row.payload), source: 'mercysoul_events' })),
+    ...events.rows.map((row) => ({ id: row.id, at: row.created_at, type: sanitize(row.event_type), reference: sanitize(row.request_id), actor: 'system', payload: sanitize(row.payload), source: 'mercysoul_events' })),
     ...governanceEvents.rows.map((row) => ({ id: row.id, at: row.created_at, type: row.event_type, reference: sanitize(row.request_id), actor: sanitize(row.actor || 'unknown'), payload: sanitize(row.payload), source: 'governance_audit' })),
     ...frameworkEvents.rows.map((row) => ({ id: row.id, at: row.occurred_at || row.created_at, type: row.event_type, reference: sanitize(row.event_id), actor: sanitize(row.actor), payload: sanitize(row.payload), source: 'framework_audit' }))
   ].sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 60);
