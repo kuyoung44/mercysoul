@@ -3,18 +3,13 @@ name: MercySoul Control Plane
 on:
   workflow_dispatch:
     inputs:
-      execute:
-        description: Run the live authorized execution probe
-        required: true
-        default: false
-        type: boolean
-      deploy_render:
-        description: Trigger Render deploy through configured hook
+      verify_live:
+        description: Run read-only Vercel health and engine status checks
         required: true
         default: false
         type: boolean
       deploy_vercel:
-        description: Trigger Vercel production deploy
+        description: Request a gated Vercel production deploy
         required: true
         default: false
         type: boolean
@@ -34,17 +29,43 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
+
       - run: npm install --ignore-scripts --no-audit --no-fund
       - run: npm test --if-present
+
       - name: Verify Engine contract
         run: |
-          test -f src/engine/kernel.js
-          grep -q "STOP.*VERIFY.*AUTHORIZE.*EXECUTE.*VERIFY_RESULT.*AUDIT" src/engine/kernel.js
-          grep -q "aiIsComponent: true" src/engine/kernel.js
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+
+          const source = readFileSync('src/engine/kernel.js', 'utf8');
+          const match = source.match(/ENGINE_LIFECYCLE\s*=\s*Object\.freeze\(\[([\s\S]*?)\]\)/);
+          if (!match) throw new Error('ENGINE_LIFECYCLE declaration not found');
+
+          const phases = [...match[1].matchAll(/['"]([^'"]+)['"]/g)].map(([, value]) => value);
+          const expected = ['STOP', 'VERIFY', 'AUTHORIZE', 'EXECUTE', 'VERIFY_RESULT', 'AUDIT'];
+          if (JSON.stringify(phases) !== JSON.stringify(expected)) {
+            throw new Error(`Unexpected engine lifecycle: ${JSON.stringify(phases)}`);
+          }
+
+          const requiredContracts = [
+            [/aiIsComponent\s*:\s*true/, 'AI component marker'],
+            [/authorityExpansion\s*:\s*false/, 'authority expansion guard'],
+            [/executionRequiresExplicitAuthorization\s*:\s*true/, 'explicit authorization guard'],
+          ];
+
+          for (const [pattern, label] of requiredContracts) {
+            if (!pattern.test(source)) throw new Error(`Missing engine contract: ${label}`);
+          }
+
+          console.log('Engine lifecycle and authorization contract verified.');
+          NODE
+
       - name: Verify Obsidian knowledge layer
         run: |
           test -f OBSIDIAN/00-INDEX.md
@@ -52,70 +73,46 @@ jobs:
           test -f "OBSIDIAN/02-SECURITY/Security Protocol.md"
           test -f OBSIDIAN/03-ENGINE/Lifecycle.md
           test -f "OBSIDIAN/06-AUDIT/Audit Model.md"
-      - name: Verify Render health
-        run: |
-          curl --fail --silent --show-error --max-time 30 https://mercysoul-os.onrender.com/api/health
-          echo
-          curl --fail --silent --show-error --max-time 30 https://mercysoul-os.onrender.com/api/engine/status
-          echo
 
-  render:
-    name: Render deploy
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_render }}
+  live:
+    name: Read-only Vercel status
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.verify_live }}
     needs: verify
     runs-on: ubuntu-latest
-    environment: production
     steps:
-      - name: Trigger Render
-        env:
-          RENDER_DEPLOY_HOOK_URL: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+      - name: Verify production health
         run: |
-          test -n "$RENDER_DEPLOY_HOOK_URL"
-          curl --fail --silent --show-error -X POST "$RENDER_DEPLOY_HOOK_URL"
-          echo "Render deployment triggered."
+          curl --fail --silent --show-error --max-time 30 https://mercysoul-opal.vercel.app/api/health
+          echo
+          curl --fail --silent --show-error --max-time 30 https://mercysoul-opal.vercel.app/api/engine/status
+          echo
 
   vercel:
     name: Vercel production deploy
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_vercel }}
-    needs: verify
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_vercel && inputs.verify_live && github.ref == 'refs/heads/main' && needs.verify.result == 'success' && needs.live.result == 'success' && vars.MERCYSOUL_RELEASE_GATES_VERIFIED == 'true' }}
+    needs: [verify, live]
     runs-on: ubuntu-latest
     environment: production
     steps:
       - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+
+      - name: Verify Vercel deployment configuration
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          test -n "$VERCEL_TOKEN"
+          test -n "$VERCEL_ORG_ID"
+          test -n "$VERCEL_PROJECT_ID"
+
       - name: Deploy
         env:
           VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-        run: |
-          test -n "$VERCEL_TOKEN"
-          npx vercel --prod --yes --token="$VERCEL_TOKEN"
-
-  execute:
-    name: Authorized execution probe
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.execute }}
-    needs: [verify, render, vercel]
-    runs-on: ubuntu-latest
-    environment: production
-    steps:
-      - name: Execute through MercySoul Engine
-        env:
-          ENGINE_URL: https://mercysoul-os.onrender.com
-          ADMIN_API_TOKEN: ${{ secrets.MERCYSOUL_ADMIN_API_TOKEN }}
-        run: |
-          test -n "$ADMIN_API_TOKEN"
-          curl --fail --silent --show-error --max-time 60             -X POST "$ENGINE_URL/api/engine/run"             -H "Authorization: Bearer $ADMIN_API_TOKEN"             -H "Content-Type: application/json"             --data '{"command":"health","execute":true,"continueOnError":false}'
-          echo
-
-  audit:
-    name: Verify result
-    if: ${{ always() && github.event_name == 'workflow_dispatch' && inputs.execute }}
-    needs: [execute]
-    runs-on: ubuntu-latest
-    steps:
-      - name: Verify execution result
-        run: |
-          echo "Execution job result: ${{ needs.execute.result }}"
-          test "${{ needs.execute.result }}" = "success"
-          echo "STOP -> VERIFY -> AUTHORIZE -> EXECUTE -> VERIFY_RESULT -> AUDIT completed."
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: npx vercel --prod --yes --token="$VERCEL_TOKEN"
