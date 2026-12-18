@@ -305,7 +305,8 @@ app.get('/api/command-centre/overview', async (req, res) => {
   const auth = requireAdminToken(req);
   if (!auth.ok) return res.status(auth.configured ? 401 : 503).json({ ok: false, error: auth.configured ? 'Unauthorized' : 'ADMIN_API_TOKEN is not configured' });
   try {
-    const snapshot = await readCommandCentreSnapshot({ persistenceStatus: supabaseStatus() });
+    const persistenceStatus = await verifyDurablePersistence();
+    const snapshot = await readCommandCentreSnapshot({ persistenceStatus });
     return res.status(200).json({ ok: true, ...snapshot });
   } catch {
     return res.status(503).json({ ok: false, error: 'Command Centre read model is temporarily unavailable.' });
