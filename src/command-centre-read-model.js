@@ -1,3 +1,4 @@
+import { getEngineeringGateRegister } from './engineering-gate-register.js';
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 
@@ -116,6 +117,7 @@ export async function readCommandCentreSnapshot({ persistenceStatus } = {}) {
       approvalsAvailable
     },
     assets: ASSETS,
+    engineeringGates: getEngineeringGateRegister(),
     evidence,
     approvals: decisions.rows.map((row) => ({
       id: sanitize(row.id),
