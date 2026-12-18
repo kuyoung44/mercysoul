@@ -2,6 +2,14 @@ import crypto from 'node:crypto';
 import OpenAI from 'openai';
 import { naturalConversationReply } from '../natural-conversation-mode.js';
 
+const DEFAULT_CHAT_MODEL = 'gpt-6-luna';
+function chatModel(value) {
+  const configured = String(value || '').trim();
+  // Ignore retired model IDs left in deployment environment variables.
+  if (!configured || configured === 'gpt-5-mini') return DEFAULT_CHAT_MODEL;
+  return configured;
+}
+
 const MAX_MESSAGES = 12;
 const MAX_SESSIONS = 200;
 const sessions = new Map();
@@ -81,7 +89,7 @@ export async function runPersonalBot({ message, sessionId, userId } = {}) {
   let reply = naturalConversationReply(userMessage);
   if (!reply && client) {
     const response = await client.responses.create({
-      model: process.env.MERCYSOUL_PERSONAL_MODEL || 'gpt-5-mini',
+      model: chatModel(process.env.MERCYSOUL_PERSONAL_MODEL),
       instructions: SYSTEM,
       input: [...history, { role: 'user', content: userMessage }],
       max_output_tokens: 700
