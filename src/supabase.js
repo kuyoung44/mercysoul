@@ -1,18 +1,114 @@
+import { randomUUID } from 'node:crypto';
+
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const REQUIRE_DURABLE_PERSISTENCE = String(process.env.REQUIRE_DURABLE_PERSISTENCE || 'false').toLowerCase() === 'true';
 const EVENTS_TABLE = process.env.SUPABASE_EVENTS_TABLE || 'mercysoul_events';
+const HEALTH_PROBE_TABLE = process.env.SUPABASE_HEALTH_PROBE_TABLE || 'mercysoul_health_probes';
+const HEALTH_PROBE_KEY = 'mercysoul-os-api';
+const HEALTH_PROBE_TIMEOUT_MS = 4000;
+const HEALTH_PROBE_CACHE_MS = Math.max(5000, Number(process.env.SUPABASE_HEALTH_PROBE_CACHE_MS || 30000));
+let lastHealthProbe = null;
+let probeInFlight = null;
 const AI_FRAUD_TABLE = process.env.SUPABASE_AI_FRAUD_TABLE || 'mercysoul_ai_fraud_reviews';
 
 export function supabaseStatus() {
   const configured = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+  const durableWriteVerified = Boolean(lastHealthProbe?.durableWriteVerified);
+  const healthy = REQUIRE_DURABLE_PERSISTENCE ? durableWriteVerified : true;
   return {
     provider: 'supabase',
     configured,
     durablePersistenceRequired: REQUIRE_DURABLE_PERSISTENCE,
     eventsTable: EVENTS_TABLE,
-    healthy: configured || !REQUIRE_DURABLE_PERSISTENCE
+    healthProbeTable: HEALTH_PROBE_TABLE,
+    reachable: Boolean(lastHealthProbe?.reachable),
+    durableWriteVerified,
+    healthState: !configured ? 'not_configured' : durableWriteVerified ? 'verified' : lastHealthProbe?.reachable ? 'write_unverified' : 'unverified',
+    lastVerifiedAt: lastHealthProbe?.verifiedAt || null,
+    latencyMs: lastHealthProbe?.latencyMs ?? null,
+    errorCode: lastHealthProbe?.errorCode || null,
+    healthy
   };
+}
+
+export async function verifyDurablePersistence({ force = false } = {}) {
+  const configured = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+  if (!configured) {
+    lastHealthProbe = {
+      reachable: false,
+      durableWriteVerified: false,
+      verifiedAt: null,
+      latencyMs: null,
+      errorCode: 'not_configured'
+    };
+    return supabaseStatus();
+  }
+
+  const now = Date.now();
+  if (!force && lastHealthProbe && now - lastHealthProbe.checkedAtMs < HEALTH_PROBE_CACHE_MS) {
+    return supabaseStatus();
+  }
+  if (probeInFlight) return probeInFlight;
+
+  probeInFlight = (async () => {
+    const startedAt = Date.now();
+    const probeId = randomUUID();
+    const checkedAt = new Date(startedAt).toISOString();
+    const base = `${SUPABASE_URL}/rest/v1/${encodeURIComponent(HEALTH_PROBE_TABLE)}`;
+    try {
+      const writeResponse = await fetch(`${base}?on_conflict=probe_key`, {
+        method: 'POST',
+        headers: headers('resolution=merge-duplicates,return=minimal'),
+        body: JSON.stringify({
+          probe_key: HEALTH_PROBE_KEY,
+          probe_id: probeId,
+          checked_at: checkedAt,
+          app_release: String(process.env.VERCEL_GIT_COMMIT_SHA || process.env.SERVER_RELEASE || 'unknown').slice(0, 80)
+        }),
+        signal: AbortSignal.timeout(HEALTH_PROBE_TIMEOUT_MS)
+      });
+      if (!writeResponse.ok) {
+        lastHealthProbe = { checkedAtMs: Date.now(), reachable: true, durableWriteVerified: false, verifiedAt: null, latencyMs: Date.now() - startedAt, errorCode: `write_http_${writeResponse.status}` };
+        return supabaseStatus();
+      }
+
+      const readResponse = await fetch(`${base}?select=probe_key,probe_id,checked_at&probe_key=eq.${encodeURIComponent(HEALTH_PROBE_KEY)}&limit=1`, {
+        method: 'GET',
+        headers: headers('return=representation'),
+        signal: AbortSignal.timeout(HEALTH_PROBE_TIMEOUT_MS)
+      });
+      if (!readResponse.ok) {
+        lastHealthProbe = { checkedAtMs: Date.now(), reachable: true, durableWriteVerified: false, verifiedAt: null, latencyMs: Date.now() - startedAt, errorCode: `read_http_${readResponse.status}` };
+        return supabaseStatus();
+      }
+      const rows = await readResponse.json();
+      const verified = Array.isArray(rows) && rows.some((row) => row.probe_key === HEALTH_PROBE_KEY && row.probe_id === probeId);
+      lastHealthProbe = {
+        checkedAtMs: Date.now(),
+        reachable: true,
+        durableWriteVerified: verified,
+        verifiedAt: verified ? new Date().toISOString() : null,
+        latencyMs: Date.now() - startedAt,
+        errorCode: verified ? null : 'read_after_write_mismatch'
+      };
+      return supabaseStatus();
+    } catch (error) {
+      lastHealthProbe = {
+        checkedAtMs: Date.now(),
+        reachable: false,
+        durableWriteVerified: false,
+        verifiedAt: null,
+        latencyMs: Date.now() - startedAt,
+        errorCode: error?.name === 'TimeoutError' ? 'timeout' : 'network_error'
+      };
+      return supabaseStatus();
+    } finally {
+      probeInFlight = null;
+    }
+  })();
+
+  return probeInFlight;
 }
 
 function headers(prefer = 'return=minimal') {
