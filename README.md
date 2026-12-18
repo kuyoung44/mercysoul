@@ -25,6 +25,8 @@ The [Sovereignty 02 Command Centre blueprint](docs/SOVEREIGNTY_02_COMMAND_CENTRE
 
 The [Sovereignty 02 Phase 0 Source Audit](docs/SOVEREIGNTY_02_PHASE_0_SOURCE_AUDIT.md) records the verified source-level baseline, persistence and health limitations, and safe implementation order. It is not a live security audit.
 
+The [Sovereignty 02 Phase 1 Read-Only Command Centre](docs/SOVEREIGNTY_02_PHASE_1_READ_ONLY_COMMAND_CENTRE.md) records the implemented private overview, asset register, evidence journal, approval queue, and durable health verification boundaries.
+
 ## Public identity and proof of work
 
 **MercySoul Dominion** is an independent AI and creative technology initiative founded in Oyan, Osun State, Nigeria. Its evolving ecosystem includes MercySoul OS, MercySoul Intelligence (MSi), and MercySoul Vision Brain.
