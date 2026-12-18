@@ -7,6 +7,12 @@ on:
   pull_request:
     branches: [main, master]
   workflow_dispatch:
+    inputs:
+      deploy_production:
+        description: Explicitly request a production deployment after release gates are verified
+        required: true
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -73,7 +79,7 @@ jobs:
     name: Deploy
     runs-on: ubuntu-latest
     needs: [security, test]
-    if: ${{ always() && needs.security.result == 'success' && github.event_name != 'pull_request' && secrets.VERCEL_TOKEN != '' }}
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deploy_production && vars.MERCYSOUL_RELEASE_GATES_VERIFIED == 'true' && needs.security.result == 'success' && needs.test.result == 'success' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
