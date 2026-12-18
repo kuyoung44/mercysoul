@@ -77,7 +77,14 @@
     checkoutEnabled = Boolean(result?.payments?.checkoutEnabled);
     if (!checkoutEnabled) {
       button.disabled = true;
-      status.textContent = 'Secure checkout is not configured on this preview yet. No payment can be taken here.';
+      const payments = result?.payments || {};
+      if (payments.environment === 'unconfigured' && payments.secretConfigured) {
+        status.textContent = 'A Paystack key is present but is not recognized as a secret key. For this preview, set the Paystack Test Secret Key (starts with sk_test_) in the Vercel Preview environment, then redeploy. No payment can be taken here.';
+      } else if (!payments.databaseConfigured) {
+        status.textContent = 'Payment storage is not configured for this preview. No payment can be taken here.';
+      } else {
+        status.textContent = 'Secure checkout is not configured on this preview yet. No payment can be taken here.';
+      }
     } else {
       button.disabled = false;
       status.textContent = 'Secure Paystack checkout is ready. Enter your approved quote reference.';
