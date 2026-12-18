@@ -20,6 +20,8 @@ on:
         type: boolean
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
