@@ -1,6 +1,14 @@
 import crypto from 'node:crypto';
 import OpenAI from 'openai';
 
+const DEFAULT_CHAT_MODEL = 'gpt-6-luna';
+function chatModel(value) {
+  const configured = String(value || '').trim();
+  // Ignore retired model IDs left in deployment environment variables.
+  if (!configured || configured === 'gpt-5-mini') return DEFAULT_CHAT_MODEL;
+  return configured;
+}
+
 const WHATSAPP = 'https://wa.me/2348135278110';
 const CATALOG = [
   { name: 'MercySoul Bot', price: '₦150,000', use: 'customer assistant, sales and support automation' },
@@ -74,7 +82,7 @@ export async function runMercySoulBot({ message, sessionId, userId, phone, sende
 
   if (client) {
     const response = await client.responses.create({
-      model: process.env.MERCYSOUL_BOT_MODEL || 'gpt-5-mini',
+      model: chatModel(process.env.MERCYSOUL_BOT_MODEL),
       instructions: SYSTEM + '\n\nCURRENT CATALOG:\n' + catalogText(),
       input: [...history, { role: 'user', content: userMessage }],
       max_output_tokens: 500,
