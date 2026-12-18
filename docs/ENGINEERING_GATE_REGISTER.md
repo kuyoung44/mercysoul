@@ -10,7 +10,7 @@
 - Status is derived from criterion states: any BLOCKED criterion makes its gate BLOCKED; all VERIFIED criteria make it PASSED; all PENDING criteria make it NOT_STARTED; otherwise IN_PROGRESS.
 - A VERIFIED criterion must have at least one evidence reference.
 - A PASSED gate requires every criterion VERIFIED with evidence and a named accountable assignee.
-- Role assignments are proposed. No engineer is represented as assigned until a named person is explicitly designated.
+- Anuoluwapo Adeoye is the named institutional accountable owner and Founder / System Owner. Technical delivery assignees remain unassigned until a named engineer is explicitly designated; the founder is not represented as a staffed engineering team.
 - The Founder / System Owner is the final authority for release-specific approval. This is not a blanket execution authorization.
 - The register is read-only in the Command Centre. Changes are version-controlled and reviewed; this implementation does not create or approve operational records.
 
