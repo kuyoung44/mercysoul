@@ -9,7 +9,7 @@
   "scripts": {
     "start": "node agent-bootstrap.js",
     "test": "node --test $(find src -type f -name \"*.test.js\" -print)",
-    "check": "node --check server.js && node --check agent-bootstrap.js && node --check src/sealed-gate.js && node --check src/agent/mercysoul-graph.js && npm test"
+    "check": "node --check server.js && node --check agent-bootstrap.js && node --check src/sealed-gate.js && node --check src/agent/mercysoul-graph.js && node --check src/agent/mercysoul-bot.js && node --check api/chat.js && node --check src/whatsapp-cloud.js && node --check src/facebook-messenger.js && npm test"
   },
   "dependencies": {
     "@langchain/langgraph": "1.4.13",
