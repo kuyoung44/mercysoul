@@ -54,9 +54,30 @@
 </div></section>
 <section class="contact" id="contact"><div class="wrap contact-inner">
 <div class="eyebrow">Start with a conversation</div><h2>What does your business need?</h2><p>Send a short description of your business and the kind of website or digital support you need. MercySoul will review the request and reply with the next practical step.</p>
-<div class="actions"><a class="btn" href="mailto:44ms16@duck.com?subject=MercySoul%20business%20project%20enquiry&body=My%20business%20is%20%5Bbusiness%20name%5D.%20I%20need%20%5Bwebsite%20or%20digital%20service%5D.">Send a project enquiry ↗</a><a class="btn ghost" href="mailto:44ms16@duck.com?subject=MercySoul%20business%20project%20enquiry">44ms16@duck.com</a></div>
+<form id="project-enquiry" style="max-width:620px;margin:28px auto 0;text-align:left;border:1px solid #4c4024;border-radius:18px;padding:20px;background:#100e09">
+<label for="business-name" style="display:block;color:#f3c94b;font-size:13px;font-weight:700;margin-bottom:6px">Business or project name</label>
+<input id="business-name" name="business" required maxlength="100" autocomplete="organization" placeholder="e.g. Adewale Plumbing" style="width:100%;padding:12px;border-radius:9px;border:1px solid #62532b;background:#090909;color:#fff;margin-bottom:14px">
+<label for="service-type" style="display:block;color:#f3c94b;font-size:13px;font-weight:700;margin-bottom:6px">What do you need?</label>
+<select id="service-type" name="service" style="width:100%;padding:12px;border-radius:9px;border:1px solid #62532b;background:#090909;color:#fff;margin-bottom:14px">
+<option>Business website</option><option>Website refresh</option><option>Customer enquiry setup</option><option>Knowledge base or chatbot</option><option>Other digital service</option>
+</select>
+<label for="project-details" style="display:block;color:#f3c94b;font-size:13px;font-weight:700;margin-bottom:6px">Briefly describe the project</label>
+<textarea id="project-details" name="details" rows="4" maxlength="1200" placeholder="What does your business do, and what would you like the website to help with?" style="width:100%;padding:12px;border-radius:9px;border:1px solid #62532b;background:#090909;color:#fff;resize:vertical;margin-bottom:14px"></textarea>
+<button class="btn" type="submit" style="width:100%;cursor:pointer">Prepare my email enquiry ↗</button>
+<p style="font-size:11px;color:#a9a08f;margin:12px 0 0">This form opens your email app with your message prepared. It does not send or store your information on this website.</p>
+</form>
 <small>MercySoul Dominion · Independent creative technology and AI platform · Nigeria</small>
 </div></section>
 </main>
 <footer><div class="wrap foot"><span>© 2026 MercySoul Dominion. All rights reserved.</span><span><a href="/">Main site</a> · <a href="https://github.com/kuyoung44/mercysoul">Project repository</a></span></div></footer>
-</body></html>
+<script>
+document.getElementById('project-enquiry')?.addEventListener('submit',function(event){
+ event.preventDefault();
+ const business=document.getElementById('business-name').value.trim();
+ const service=document.getElementById('service-type').value;
+ const details=document.getElementById('project-details').value.trim();
+ const subject=encodeURIComponent('MercySoul project enquiry — '+business);
+ const body=encodeURIComponent('Business/project: '+business+'\nService needed: '+service+'\nProject details: '+(details||'Not provided')+'\n\nPlease send me the next steps and a written quotation.');
+ window.location.href='mailto:44ms16@duck.com?subject='+subject+'&body='+body;
+});
+</script>\n</body></html>
