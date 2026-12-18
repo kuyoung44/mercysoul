@@ -63,7 +63,7 @@ function sanitize(value, depth = 0) {
     }
     return output;
   }
-  if (typeof value === 'string') return value.slice(0, 500).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}/gi, '[redacted email]').replace(/\\bBearer\\s+\\S+/gi, 'Bearer [redacted]').replace(/\\b(?:sk|sb_secret|sb_publishable|ghp|github_pat)_[A-Za-z0-9_-]{8,}\\b/g, '[redacted credential]').replace(/\\b\\d{8,}\\b/g, '[redacted number]');
+  if (typeof value === 'string') return value.slice(0, 500).replace(/[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/gi, '[redacted email]').replace(/\bBearer\s+\S+/gi, 'Bearer [redacted]').replace(/\b(?:sk|sb_secret|sb_publishable|ghp|github_pat)_[A-Za-z0-9_-]{8,}\b/g, '[redacted credential]').replace(/\b\d{8,}\b/g, '[redacted number]');
   if (typeof value === 'number' || typeof value === 'boolean' || value === null) return value;
   return String(value).slice(0, 200);
 }
