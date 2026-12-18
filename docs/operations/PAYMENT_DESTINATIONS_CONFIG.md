@@ -8,7 +8,7 @@
 
 | Method | Provider / institution | Currency or asset | Network / rail | Public display |
 |---|---|---|---|---|
-| USD bank transfer | Raenest USD receiving account (Lead Bank) | USD | US domestic ACH details supplied | Disabled pending verification and explicit publication approval |
+| USD bank transfer | Raenest USD receiving account (Lead Bank) | USD | US domestic transfer details supplied; ACH/wire eligibility unverified | Disabled pending verification and explicit publication approval |
 | Nigeria bank transfer | GTBank Nigeria | NGN | Nigerian bank transfer | Disabled pending verification and explicit publication approval |
 | Stablecoin | Raenest receiving wallet | USDC only | Ethereum mainnet only | Disabled pending address/network verification and explicit publication approval |
 
