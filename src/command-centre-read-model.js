@@ -97,9 +97,9 @@ export async function readCommandCentreSnapshot({ persistenceStatus } = {}) {
   ]);
 
   const evidence = [
-    ...events.rows.map((row) => ({ id: row.id, at: row.created_at, type: row.event_type, reference: row.request_id, actor: 'system', payload: sanitize(row.payload), source: 'mercysoul_events' })),
-    ...governanceEvents.rows.map((row) => ({ id: row.id, at: row.created_at, type: row.event_type, reference: row.request_id, actor: row.actor || 'unknown', payload: sanitize(row.payload), source: 'governance_audit' })),
-    ...frameworkEvents.rows.map((row) => ({ id: row.id, at: row.occurred_at || row.created_at, type: row.event_type, reference: row.event_id, actor: row.actor, payload: sanitize(row.payload), source: 'framework_audit' }))
+    ...events.rows.map((row) => ({ id: row.id, at: row.created_at, type: row.event_type, reference: sanitize(row.request_id), actor: 'system', payload: sanitize(row.payload), source: 'mercysoul_events' })),
+    ...governanceEvents.rows.map((row) => ({ id: row.id, at: row.created_at, type: row.event_type, reference: sanitize(row.request_id), actor: sanitize(row.actor || 'unknown'), payload: sanitize(row.payload), source: 'governance_audit' })),
+    ...frameworkEvents.rows.map((row) => ({ id: row.id, at: row.occurred_at || row.created_at, type: row.event_type, reference: sanitize(row.event_id), actor: sanitize(row.actor), payload: sanitize(row.payload), source: 'framework_audit' }))
   ].sort((a, b) => String(b.at || '').localeCompare(String(a.at || ''))).slice(0, 60);
 
   const evidenceAvailable = events.available || governanceEvents.available || frameworkEvents.available;
@@ -118,15 +118,15 @@ export async function readCommandCentreSnapshot({ persistenceStatus } = {}) {
     assets: ASSETS,
     evidence,
     approvals: decisions.rows.map((row) => ({
-      id: row.id,
-      requestId: row.request_id,
-      actor: row.actor,
-      action: row.action,
-      scope: row.scope,
-      reason: row.reason,
-      riskLevel: row.risk_level,
-      policy: row.policy_key,
-      policyVersion: row.policy_version,
+      id: sanitize(row.id),
+      requestId: sanitize(row.request_id),
+      actor: sanitize(row.actor),
+      action: sanitize(row.action),
+      scope: sanitize(row.scope),
+      reason: sanitize(row.reason),
+      riskLevel: sanitize(row.risk_level),
+      policy: sanitize(row.policy_key),
+      policyVersion: sanitize(row.policy_version),
       createdAt: row.created_at,
       executionStatus: row.execution_status
     })),
