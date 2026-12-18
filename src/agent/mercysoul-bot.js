@@ -65,7 +65,7 @@ export function mercysoulBotStatus() {
     memory: 'last 5 messages per session',
     catalog: CATALOG,
     whatsapp: WHATSAPP,
-    modelConfigured: Boolean(process.env.OPENAI_API_KEY),
+    modelConfigured: Boolean(process.env.MERCYSOUL_BOT_API_KEY || process.env.OPENAI_API_KEY),
   };
 }
 
@@ -77,7 +77,8 @@ export async function runMercySoulBot({ message, sessionId, userId, phone, sende
   let history = sessions.get(key) || [];
   history = trimHistory(history);
 
-  const client = process.env.OPENAI_API_KEY ? new OpenAI({ apiKey: process.env.OPENAI_API_KEY }) : null;
+  const apiKey = process.env.MERCYSOUL_BOT_API_KEY || process.env.OPENAI_API_KEY;
+  const client = apiKey ? new OpenAI({ apiKey }) : null;
   let reply;
 
   if (client) {
