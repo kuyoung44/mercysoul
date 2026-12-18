@@ -42,9 +42,21 @@ jobs:
       - run: npm test --if-present
       - name: Verify Engine contract
         run: |
-          test -f src/engine/kernel.js
-          grep -q "STOP.*VERIFY.*AUTHORIZE.*EXECUTE.*VERIFY_RESULT.*AUDIT" src/engine/kernel.js
-          grep -q "aiIsComponent: true" src/engine/kernel.js
+          node --input-type=module <<'NODE'
+          import { readFileSync } from 'node:fs';
+          const source = readFileSync('src/engine/kernel.js', 'utf8');
+          const match = source.match(/export const ENGINE_LIFECYCLE\\s*=\\s*Object\\.freeze\\(\\s*\\[([\\s\\S]*?)\\]\\s*\\);/);
+          if (!match) throw new Error('ENGINE_LIFECYCLE declaration not found');
+          const actual = [...match[1].matchAll(/'([^']+)'/g)].map((item) => item[1]);
+          const expected = ['STOP', 'VERIFY', 'AUTHORIZE', 'EXECUTE', 'VERIFY_RESULT', 'AUDIT'];
+          if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+            throw new Error(`Unexpected engine lifecycle: ${JSON.stringify(actual)}`);
+          }
+          if (!/aiIsComponent:\\s*true/.test(source)) {
+            throw new Error('Engine contract must declare aiIsComponent: true');
+          }
+          console.log('Engine contract verified.');
+          NODE
       - name: Verify Obsidian knowledge layer
         run: |
           test -f OBSIDIAN/00-INDEX.md
@@ -105,7 +117,11 @@ jobs:
           ADMIN_API_TOKEN: ${{ secrets.MERCYSOUL_ADMIN_API_TOKEN }}
         run: |
           test -n "$ADMIN_API_TOKEN"
-          curl --fail --silent --show-error --max-time 60             -X POST "$ENGINE_URL/api/engine/run"             -H "Authorization: Bearer $ADMIN_API_TOKEN"             -H "Content-Type: application/json"             --data '{"command":"health","execute":true,"continueOnError":false}'
+          curl --fail --silent --show-error --max-time 60 \
+            -X POST "$ENGINE_URL/api/engine/run" \
+            -H "Authorization: Bearer $ADMIN_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"command":"health","execute":true,"continueOnError":false}'
           echo
 
   audit:
