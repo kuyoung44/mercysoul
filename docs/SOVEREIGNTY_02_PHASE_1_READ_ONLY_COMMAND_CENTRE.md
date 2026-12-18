@@ -45,7 +45,7 @@ Schema operation record: [durable health and events SQL](../supabase/operations/
 - Both new tables were confirmed present with RLS enabled.
 - A policy inspection returned no RLS policies for the new tables.
 - Privilege inspection confirmed explicit `service_role` grants and no `anon` or `authenticated` table grants.
-- Unit tests were added for durable write/read-back outcomes, event-table selection, read-only data access, approval mapping, and sensitive-field redaction. They have not yet been executed in this environment.
-- GitHub source changes are committed to the implementation branch. Vercel preview deployment remains subject to the previously observed build-rate limit; no live route or browser authentication test is claimed.
+- GitHub Actions passed 132 tests (132 passed, 0 failed), including durable write/read-back outcomes, event-table selection, read-only data access, approval mapping, and sensitive-field redaction. Syntax checks, dependency audit, build report, runtime health gate, and prohibited-content/security-content gate also passed on the latest tested PR commit.
+- GitHub source changes are committed to the implementation branch and the latest tested PR commit passed the listed CI gates. Vercel preview deployment remains subject to the observed build-rate limit; no deployed REST/service-role health probe or live browser authentication test is claimed.
 
 This phase is a guarded first release of the read-only interface. It is not a full security certification, backup/restore test, legal asset audit, or authorization redesign. Production merge and release remain separate approval decisions.
