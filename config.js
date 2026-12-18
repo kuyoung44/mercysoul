@@ -1,23 +1,16 @@
 import crypto from 'node:crypto';
 
-const REQUIRED = ['GEMINI_API_KEY', 'GEMINI_MODEL', 'ALLOWED_ORIGINS', 'ADMIN_API_TOKEN'];
-
-function required(name) {
-  const value = String(process.env[name] || '').trim();
-  if (!value) {
-    console.error(`[MercySoul Config] Missing required environment variable: ${name}`);
-    throw new Error(`Missing required environment variable: ${name}`);
-  }
-  return value;
-}
+// Optional integrations must not prevent unrelated public or operational routes
+// from starting. Each feature must check its own configuration before use.
+const optional = (name, fallback = '') => String(process.env[name] || fallback).trim();
 
 export const config = Object.freeze({
-  GEMINI_API_KEY: required('GEMINI_API_KEY'),
-  GEMINI_MODEL: required('GEMINI_MODEL'),
-  ALLOWED_ORIGINS: required('ALLOWED_ORIGINS').split(',').map(v => v.trim()).filter(Boolean),
-  ADMIN_API_TOKEN: required('ADMIN_API_TOKEN'),
-  OPENAI_API_KEY: String(process.env.OPENAI_API_KEY || '').trim(),
-  VISION_BRAIN_OPENAI_MODEL: String(process.env.VISION_BRAIN_OPENAI_MODEL || 'gpt-5.6-luna').trim(),
+  GEMINI_API_KEY: optional('GEMINI_API_KEY'),
+  GEMINI_MODEL: optional('GEMINI_MODEL', 'gemini-2.5-flash'),
+  ALLOWED_ORIGINS: optional('ALLOWED_ORIGINS').split(',').map(v => v.trim()).filter(Boolean),
+  ADMIN_API_TOKEN: optional('ADMIN_API_TOKEN'),
+  OPENAI_API_KEY: optional('OPENAI_API_KEY'),
+  VISION_BRAIN_OPENAI_MODEL: optional('VISION_BRAIN_OPENAI_MODEL', 'gpt-5.6-luna'),
   CHAT_RATE_LIMIT: 20,
   HEALTH_RATE_LIMIT: 100,
   RATE_WINDOW_MS: 60_000,
