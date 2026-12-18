@@ -4,6 +4,7 @@ const ENGINEERING_GATES = [
     "key": "durability",
     "name": "Durability",
     "objective": "Persistent state, integrity, backup and recovery.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Backend / Database Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -64,6 +65,7 @@ const ENGINEERING_GATES = [
     "key": "security",
     "name": "Security",
     "objective": "Authentication, authorization, least privilege and secret protection.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Security Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -126,6 +128,7 @@ const ENGINEERING_GATES = [
     "key": "health",
     "name": "Health",
     "objective": "Accurate process health, dependency readiness and actionable diagnostics.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "DevOps / SRE Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -179,6 +182,7 @@ const ENGINEERING_GATES = [
     "key": "command-centre",
     "name": "Command Centre",
     "objective": "Private read-only overview, asset register, evidence journal and approval queue.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Frontend / Platform Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -235,6 +239,7 @@ const ENGINEERING_GATES = [
     "key": "governance",
     "name": "Governance",
     "objective": "Enforce governed lifecycle and deny-by-default protected execution.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Platform Architect / Governance Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -281,6 +286,7 @@ const ENGINEERING_GATES = [
     "key": "integration",
     "name": "Integration",
     "objective": "Reliable GitHub, Vercel and Supabase integration with observable failure and rollback.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Integration / DevOps Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -337,6 +343,7 @@ const ENGINEERING_GATES = [
     "key": "revenue",
     "name": "Revenue",
     "objective": "Secure Paystack checkout, server verification, idempotent fulfillment and reconciliation.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Payments / Backend Engineer",
     "ownerAssignee": null,
     "supportingRoles": [
@@ -383,6 +390,7 @@ const ENGINEERING_GATES = [
     "key": "production",
     "name": "Production",
     "objective": "Controlled production release after all prerequisite gates pass.",
+    "accountableOwnerName": "Anuoluwapo Adeoye (Founder / System Owner)",
     "ownerRole": "Engineering Lead / Release Manager",
     "ownerAssignee": null,
     "supportingRoles": [
