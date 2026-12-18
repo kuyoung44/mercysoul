@@ -13,6 +13,12 @@ MercySoul OS is the JavaScript orchestration and governance codebase within the 
 
 > Portfolio accuracy: repository source and test cases are documented separately from live deployment, configured model integrations, and test runs. A capability is not described as production-verified without corresponding evidence.
 
+## Independent Mode — Sovereignty 01
+
+**Independent by design. Accountable by principle.**
+
+The [Sovereignty 01 Independent Mode Charter](docs/SOVEREIGNTY_01_INDEPENDENT_MODE.md) defines founder governance, asset stewardship, operational independence, delegation limits, financial authorization, security, privacy, and evidence-based accountability for MercySoul-controlled work. It supplements the existing Command Principle and Repository Moderation rules; it does not claim authority over external people or platforms.
+
 ## Public identity and proof of work
 
 **MercySoul Dominion** is an independent AI and creative technology initiative founded in Oyan, Osun State, Nigeria. Its evolving ecosystem includes MercySoul OS, MercySoul Intelligence (MSi), and MercySoul Vision Brain.
