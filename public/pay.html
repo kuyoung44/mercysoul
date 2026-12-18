@@ -45,6 +45,13 @@
   const params = new URLSearchParams(location.search);
   referenceInput.value = params.get('reference') || '';
   const money = value => new Intl.NumberFormat('en-NG',{style:'currency',currency:'NGN',maximumFractionDigits:0}).format(value);
+  const unwrapApiResponse = payload => {
+    let result = payload;
+    for (let depth = 0; depth < 2 && result && typeof result === 'object' && result.data && typeof result.data === 'object'; depth += 1) {
+      result = result.data;
+    }
+    return result;
+  };
   let checkoutEnabled = false;
 
   async function loadQuote() {
@@ -53,8 +60,8 @@
     status.textContent = 'Looking up your approved quote…';
     try {
       const response = await fetch('/api/payments/orders/' + encodeURIComponent(reference), { headers: { Accept: 'application/json' } });
-      const result = await response.json();
-      if (!response.ok || !result.ok) throw new Error(result.error || 'Quote could not be found.');
+      const result = unwrapApiResponse(await response.json());
+      if (!response.ok || !result?.ok) throw new Error(result?.error || 'Quote could not be found.');
       document.getElementById('service').textContent = result.order.service;
       document.getElementById('amount').textContent = money(result.order.amountNgn);
       document.getElementById('paymentStatus').textContent = result.order.status;
@@ -73,7 +80,8 @@
     }
   }
 
-  fetch('/api/payments/status').then(response => response.json()).then(result => {
+  fetch('/api/payments/status').then(response => response.json()).then(payload => {
+    const result = unwrapApiResponse(payload);
     checkoutEnabled = Boolean(result?.payments?.checkoutEnabled);
     if (!checkoutEnabled) {
       button.disabled = true;
@@ -108,8 +116,8 @@
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ reference })
       });
-      const result = await response.json();
-      if (!response.ok || !result.ok || !result.authorizationUrl) throw new Error(result.error || 'Checkout could not be started.');
+      const result = unwrapApiResponse(await response.json());
+      if (!response.ok || !result?.ok || !result?.authorizationUrl) throw new Error(result?.error || 'Checkout could not be started.');
       status.textContent = 'Opening Paystack hosted checkout…';
       location.assign(result.authorizationUrl);
     } catch (error) {
