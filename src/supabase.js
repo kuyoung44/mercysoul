@@ -3,8 +3,8 @@ import { randomUUID } from 'node:crypto';
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
 const REQUIRE_DURABLE_PERSISTENCE = String(process.env.REQUIRE_DURABLE_PERSISTENCE || 'false').toLowerCase() === 'true';
-const EVENTS_TABLE = process.env.SUPABASE_EVENTS_TABLE || 'mercysoul_events';
-const HEALTH_PROBE_TABLE = process.env.SUPABASE_HEALTH_PROBE_TABLE || 'mercysoul_health_probes';
+const EVENTS_TABLE = 'mercysoul_events';
+const HEALTH_PROBE_TABLE = 'mercysoul_health_probes';
 const HEALTH_PROBE_KEY = 'mercysoul-os-api';
 const HEALTH_PROBE_TIMEOUT_MS = 4000;
 const HEALTH_PROBE_CACHE_MS = Math.max(5000, Number(process.env.SUPABASE_HEALTH_PROBE_CACHE_MS || 30000));
@@ -15,7 +15,7 @@ const AI_FRAUD_TABLE = process.env.SUPABASE_AI_FRAUD_TABLE || 'mercysoul_ai_frau
 export function supabaseStatus() {
   const configured = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
   const durableWriteVerified = Boolean(lastHealthProbe?.durableWriteVerified);
-  const healthy = REQUIRE_DURABLE_PERSISTENCE ? durableWriteVerified : true;
+  const healthy = configured ? durableWriteVerified : !REQUIRE_DURABLE_PERSISTENCE;
   return {
     provider: 'supabase',
     configured,
