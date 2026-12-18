@@ -23,6 +23,8 @@ The [Sovereignty 01 Independent Mode Charter](docs/SOVEREIGNTY_01_INDEPENDENT_MO
 
 The [Sovereignty 02 Command Centre blueprint](docs/SOVEREIGNTY_02_COMMAND_CENTRE.md) defines the staged path to a mobile-first founder dashboard for assets, project health, approvals, revenue records, evidence, and recovery. It is an architecture proposal, not a claim that the dashboard or integrations are already implemented.
 
+The [Sovereignty 02 Phase 0 Source Audit](docs/SOVEREIGNTY_02_PHASE_0_SOURCE_AUDIT.md) records the verified source-level baseline, persistence and health limitations, and safe implementation order. It is not a live security audit.
+
 ## Public identity and proof of work
 
 **MercySoul Dominion** is an independent AI and creative technology initiative founded in Oyan, Osun State, Nigeria. Its evolving ecosystem includes MercySoul OS, MercySoul Intelligence (MSi), and MercySoul Vision Brain.
