@@ -19,6 +19,10 @@ MercySoul OS is the JavaScript orchestration and governance codebase within the 
 
 The [Sovereignty 01 Independent Mode Charter](docs/SOVEREIGNTY_01_INDEPENDENT_MODE.md) defines founder governance, asset stewardship, operational independence, delegation limits, financial authorization, security, privacy, and evidence-based accountability for MercySoul-controlled work. It supplements the existing Command Principle and Repository Moderation rules; it does not claim authority over external people or platforms.
 
+## Command Centre — Sovereignty 02
+
+The [Sovereignty 02 Command Centre blueprint](docs/SOVEREIGNTY_02_COMMAND_CENTRE.md) defines the staged path to a mobile-first founder dashboard for assets, project health, approvals, revenue records, evidence, and recovery. It is an architecture proposal, not a claim that the dashboard or integrations are already implemented.
+
 ## Public identity and proof of work
 
 **MercySoul Dominion** is an independent AI and creative technology initiative founded in Oyan, Osun State, Nigeria. Its evolving ecosystem includes MercySoul OS, MercySoul Intelligence (MSi), and MercySoul Vision Brain.
@@ -32,7 +36,6 @@ The [Sovereignty 01 Independent Mode Charter](docs/SOVEREIGNTY_01_INDEPENDENT_MO
 - [GitHub Organization Profile](docs/GITHUB_ORGANIZATION_PROFILE.md) — published public profile and positioning for the MercySoul Dominion organization.
 - [Interactive Vision Brain Demo](public/vision-brain-demo.html) — transparent, response-only browser simulation for visitors and reviewers.
 - [Vision Brain Demo Guide](docs/VISION_BRAIN_DEMO_GUIDE.md) — demo mode, evidence boundaries, and verification checklist.
-
 
 
 MercySoul OS is the core orchestration layer for the MercySoul ecosystem — turning intent into structured, safe, actionable workflows.
@@ -49,7 +52,7 @@ MercySoul Dominion is the parent creative house; MercySoul Vision Brain is its i
 6. **Abundance** — create honest income by delivering real value.
 7. **Legacy** — build things that remain useful and help others.
 
-Personal principle: *Fi Ìlànà gbé mi ró* — Let principle and discipline uphold me. These are operating values, not a guarantee of destiny or outcomes. They do not override authentication, consent, privacy, safety, or third-party authority. The full public-facing principles page is [`public/principles.html`](public/principles.html).
+Personal principle: *Fi Ìlànà gbé mi ró* — Let principle and discipline uphold me. These are operating values, not a guarantee of destiny or outcomes. They do not override authentication, consent, privacy, safety, or third-party authority. The full public-facing principles page is [public/principles.html](public/principles.html).
 
 ## Legacy Continuity Declaration
 
@@ -114,7 +117,7 @@ The Obsession Shield provides technical, user-controlled boundaries: block unwan
 
 ## No Unaccountable Violations Rule
 
-Confirmed harmful or abusive violations within MercySoul-controlled services are not silently ignored. Enforcement is evidence-based, proportionate, equally applied, auditable, and limited to MercySoul-controlled systems. Ambiguous or high-impact cases require human review; retaliation and extraterritorial punishment are prohibited. See [`rules/no-unaccountable-violations.md`](rules/no-unaccountable-violations.md).
+Confirmed harmful or abusive violations within MercySoul-controlled services are not silently ignored. Enforcement is evidence-based, proportionate, equally applied, auditable, and limited to MercySoul-controlled systems. Ambiguous or high-impact cases require human review; retaliation and extraterritorial punishment are prohibited. See [rules/no-unaccountable-violations.md](rules/no-unaccountable-violations.md).
 
 ## Dominion moderation
 
@@ -128,7 +131,7 @@ Radiate Peace and Sovereign Peace are contextual seals, never safety bypasses. C
 
 ## Repository moderation
 
-The repository is governed by [`rules/REPOSITORY_MODERATION.md`](rules/REPOSITORY_MODERATION.md). The moderation layer follows **OBSERVE → VERIFY → PROTECT → MODIFY ONLY WITH AUTHORIZATION → TEST → RECORD → LOCK**, with proportionate enforcement, human review for ambiguous or high-impact cases, and no extraterritorial authority.
+The repository is governed by [rules/REPOSITORY_MODERATION.md](rules/REPOSITORY_MODERATION.md). The moderation layer follows **OBSERVE → VERIFY → PROTECT → MODIFY ONLY WITH AUTHORIZATION → TEST → RECORD → LOCK**, with proportionate enforcement, human review for ambiguous or high-impact cases, and no extraterritorial authority.
 
 ## API
 
@@ -240,7 +243,7 @@ The engine follows:
 
 **CONSIDER → VERIFY → AUTHORIZE → ACT → VERIFY → RECORD**
 
-The `01` exception gate is explicit and auditable; it is not a hidden bypass and does not remove safety, consent, privacy, authentication, lawful-authority, or audit requirements. See [`rules/command-principle.md`](rules/command-principle.md).
+The `01` exception gate is explicit and auditable; it is not a hidden bypass and does not remove safety, consent, privacy, authentication, lawful-authority, or audit requirements. See [rules/command-principle.md](rules/command-principle.md).
 
 Core invariants: transparency without unlimited authority; protection without control; no allegation treated as fact without verification; no bribery, retaliation, or vengeance; proportionate lawful response; and no unauthorized consequential mutation.
 
@@ -299,18 +302,15 @@ Mercy Overtake integrates amnesty as:
 
 **MERCY → VERIFY → PROTECT → AUTHORIZE → RELEASE → VERIFY → RECORD**
 
-Amnesty is not a hidden bypass, does not authorize future misconduct, and does not expand permissions or external authority. See [`rules/amnesty-principle.md`](rules/amnesty-principle.md).
+Amnesty is not a hidden bypass, does not authorize future misconduct, and does not expand permissions or external authority. See [rules/amnesty-principle.md](rules/amnesty-principle.md).
 
 ## Inner-State Protector Chore v1.0.0
 
-MercySoul maintains a lightweight internal protection chore across its governance
-surface:
+MercySoul maintains a lightweight internal protection chore across its governance surface:
 
 `RECEIVE → VERIFY → FILTER → CONTAIN → RETURN_TO_SOURCE → PROTECT → RECORD`
 
-The protector quarantines unverified signals instead of allowing them to become
-internal truth. "Back-to-sender" is a classification and containment behavior,
-not retaliation. Verified signals still require authorization before mutation.
+The protector quarantines unverified signals instead of allowing them to become internal truth. "Back-to-sender" is a classification and containment behavior, not retaliation. Verified signals still require authorization before mutation.
 
 API:
 - `GET /api/governance/inner-protector` — protector state and invariants.
