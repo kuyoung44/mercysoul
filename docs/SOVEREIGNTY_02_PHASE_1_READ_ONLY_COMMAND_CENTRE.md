@@ -27,7 +27,7 @@ The new `verifyDurablePersistence()` routine:
 
 When durable persistence is required, missing credentials, a failed write, a failed read, a timeout, or a mismatched read-back makes `/health` return HTTP 503. When persistence is optional and not configured, the service may remain available but the persistence state is explicitly `not_configured`.
 
-The event table `public.mercysoul_events` is now provisioned to match the existing server event writer. Both tables have RLS enabled, no client policies, and explicit table grants only to `service_role` (plus database owner privileges). The service-role key must never be exposed to browser code.
+The event table `public.mercysoul_events` is now provisioned to match the existing server event writer. Both tables have RLS enabled and no client policies. The event table grants only SELECT/INSERT to `service_role`; the probe table grants only SELECT/INSERT/UPDATE for upsert and read-back. No `anon` or `authenticated` table grants are present (database owner privileges remain). The service-role key must never be exposed to browser code.
 
 Schema operation record: [durable health and events SQL](../supabase/operations/mercysoul_durable_health_and_events.sql).
 
