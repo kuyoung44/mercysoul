@@ -38,13 +38,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm install --ignore-scripts --no-audit --no-fund
+      - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: npm test --if-present
       - name: Verify Engine contract
         run: |
-          test -f src/engine/kernel.js
-          grep -q "STOP.*VERIFY.*AUTHORIZE.*EXECUTE.*VERIFY_RESULT.*AUDIT" src/engine/kernel.js
-          grep -q "aiIsComponent: true" src/engine/kernel.js
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { ENGINE_LIFECYCLE, engineStatus } from './src/engine/kernel.js';
+
+          assert.deepEqual(ENGINE_LIFECYCLE, [
+            'STOP',
+            'VERIFY',
+            'AUTHORIZE',
+            'EXECUTE',
+            'VERIFY_RESULT',
+            'AUDIT',
+          ]);
+          assert.equal(engineStatus().aiIsComponent, true);
+          assert.equal(engineStatus().executionRequiresExplicitAuthorization, true);
+          NODE
       - name: Verify Obsidian knowledge layer
         run: |
           test -f OBSIDIAN/00-INDEX.md
@@ -95,7 +107,7 @@ jobs:
   execute:
     name: Authorized execution probe
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.execute }}
-    needs: [verify, render, vercel]
+    needs: [verify]
     runs-on: ubuntu-latest
     environment: production
     steps:
@@ -105,7 +117,11 @@ jobs:
           ADMIN_API_TOKEN: ${{ secrets.MERCYSOUL_ADMIN_API_TOKEN }}
         run: |
           test -n "$ADMIN_API_TOKEN"
-          curl --fail --silent --show-error --max-time 60             -X POST "$ENGINE_URL/api/engine/run"             -H "Authorization: Bearer $ADMIN_API_TOKEN"             -H "Content-Type: application/json"             --data '{"command":"health","execute":true,"continueOnError":false}'
+          curl --fail --silent --show-error --max-time 60 \
+            -X POST "$ENGINE_URL/api/engine/run" \
+            -H "Authorization: Bearer $ADMIN_API_TOKEN" \
+            -H "Content-Type: application/json" \
+            --data '{"command":"health","execute":true,"continueOnError":false}'
           echo
 
   audit:
