@@ -40,3 +40,7 @@ The release baseline is defined by the freeze manifest and its pinned Git blob S
 - [Memory compatibility policy](MEMORY-COMPATIBILITY.md)
 
 No provider adapter may be declared compatible until it passes the contract and security test suites.
+
+## Automated verification
+
+The staging pull-request gate is `.github/workflows/memory-contract.yml`. It runs the isolated Node contract suite against changes proposed for `develop`. A passing schema test is necessary but does not replace the runtime security integration tests listed in the compatibility policy.
