@@ -43,7 +43,9 @@ jobs:
       - name: Verify Engine contract
         run: |
           test -f src/engine/kernel.js
-          grep -q "STOP.*VERIFY.*AUTHORIZE.*EXECUTE.*VERIFY_RESULT.*AUDIT" src/engine/kernel.js
+          for phase in STOP VERIFY AUTHORIZE EXECUTE VERIFY_RESULT AUDIT; do
+            grep -q "'$phase'" src/engine/kernel.js
+          done
           grep -q "aiIsComponent: true" src/engine/kernel.js
       - name: Verify Obsidian knowledge layer
         run: |
