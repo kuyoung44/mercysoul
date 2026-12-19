@@ -26,9 +26,12 @@ MercySoul Dominion develops practical software and AI-enabled systems with a foc
 
 ## Public links
 
-- Website: https://mercysoul.vercel.app
+- Official website: https://mercysoul-mercy-soul.vercel.app
+- MercySoul Vision Brain: https://mercy-vision.vercel.app
 - Main engineering repository: https://github.com/kuyoung44/mercysoul
-- Founder: Anuoluwapo Adeoye — Founder & Software Engineer
+- Founder: Anuoluwapo Adeoye (**44ms16**)
+- Founder Instagram: https://www.instagram.com/44ms16/
+- Founder LinkedIn: https://www.linkedin.com/in/anuoluwapo-adeoye-0a7202440/
 - Founder GitHub: https://github.com/kuyoung44
 - ORCID: https://orcid.org/0009-0008-2085-4173
 
