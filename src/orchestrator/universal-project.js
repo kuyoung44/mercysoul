@@ -19,7 +19,6 @@ export const ACTION_RISK = Object.freeze({
 });
 
 const VALID_RISKS = new Set(Object.values(ACTION_RISK));
-const VALID_TASK_STATES = new Set(['pending', 'ready', 'in-progress', 'blocked', 'completed', 'failed', 'cancelled']);
 const VALID_CAPABILITY_STATES = new Set(['registered', 'connected', 'available', 'executable', 'verified', 'approved']);
 
 function cleanString(value) {
@@ -67,7 +66,11 @@ export function validateProjectDefinition(definition = {}) {
   const tasks = Array.isArray(definition.tasks) ? definition.tasks : [];
   const ids = new Set();
   for (const [index, task] of tasks.entries()) {
-    const id = cleanString(task?.id);
+    if (!task || typeof task !== 'object' || Array.isArray(task)) {
+      errors.push(`Task at index ${index} must be an object.`);
+      continue;
+    }
+    const id = cleanString(task.id);
     if (!id) errors.push(`Task at index ${index} requires an id.`);
     else if (ids.has(id)) errors.push(`Duplicate task id: ${id}.`);
     else ids.add(id);
@@ -139,7 +142,8 @@ export function createProjectRecord(definition = {}, options = {}) {
     dependsOn: uniqueStrings(task.dependsOn),
     acceptanceCriteria: uniqueStrings(task.acceptanceCriteria),
     requiredCapabilities: uniqueStrings(task.requiredCapabilities),
-    status: VALID_TASK_STATES.has(task.status) ? task.status : 'pending',
+    // Input definitions are plans, not execution evidence. Never import a caller-supplied completed state.
+    status: 'pending',
   }));
   const taskOrder = orderProjectTasks(tasks);
   const domains = uniqueStrings(definition.domains);
@@ -176,11 +180,12 @@ export function createProjectPlan(project) {
   const taskById = new Map(project.tasks.map(task => [task.id, task]));
   const tasks = order.map((id, index) => {
     const task = taskById.get(id);
-    const dependenciesComplete = task.dependsOn.every(dependency => taskById.get(dependency)?.status === 'completed');
+    // A plan cannot trust task completion flags supplied by its caller. Only a
+    // later verified execution record may mark a task completed.
     return {
       ...task,
       sequence: index + 1,
-      status: task.status === 'completed' ? 'completed' : dependenciesComplete ? 'ready' : 'pending',
+      status: task.dependsOn.length === 0 ? 'ready' : 'pending',
     };
   });
   return {
@@ -240,11 +245,20 @@ export function authorizeProjectAction({ projectId, action, resource, approval, 
     return { allowed: false, reason: 'Approval scope does not exactly match this project, action, and resource.', risk, approvalRequired: true };
   }
   if (approval.revoked === true) return { allowed: false, reason: 'Approval has been revoked.', risk, approvalRequired: true };
-  if (!approval.expiresAt || !Number.isFinite(Date.parse(approval.expiresAt)) || Date.parse(approval.expiresAt) <= Date.parse(now)) {
-    return { allowed: false, reason: 'Approval is expired or has no valid expiry.', risk, approvalRequired: true };
+  const nowMs = typeof now === 'string' ? Date.parse(now) : NaN;
+  const approvedAtMs = typeof approval.approvedAt === 'string' ? Date.parse(approval.approvedAt) : NaN;
+  const expiresAtMs = typeof approval.expiresAt === 'string' ? Date.parse(approval.expiresAt) : NaN;
+  if (!Number.isFinite(nowMs)) {
+    return { allowed: false, reason: 'Authorization clock is invalid.', risk, approvalRequired: true };
   }
-  if (!approval.approvedAt || !Number.isFinite(Date.parse(approval.approvedAt))) {
+  if (!Number.isFinite(approvedAtMs)) {
     return { allowed: false, reason: 'Approval record is missing a valid approval timestamp.', risk, approvalRequired: true };
+  }
+  if (approvedAtMs > nowMs) {
+    return { allowed: false, reason: 'Approval timestamp is in the future.', risk, approvalRequired: true };
+  }
+  if (!Number.isFinite(expiresAtMs) || expiresAtMs <= nowMs || expiresAtMs <= approvedAtMs) {
+    return { allowed: false, reason: 'Approval is expired or has no valid expiry.', risk, approvalRequired: true };
   }
   return { allowed: true, mode: 'scoped-approved-action', risk, approvalRequired: true };
 }
