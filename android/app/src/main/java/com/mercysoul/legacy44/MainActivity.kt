@@ -54,7 +54,7 @@ class MainActivity : Activity() {
             setPadding(dp(8), dp(4), dp(8), dp(4))
         }
         addressBar = EditText(this).apply {
-            singleLine = true
+            setSingleLine(true)
             hint = "Search or enter an HTTPS address"
             textSize = 14f
             setTextColor(Color.WHITE)
