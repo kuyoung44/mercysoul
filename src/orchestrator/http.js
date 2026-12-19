@@ -4,6 +4,7 @@ import { routeCommand } from './router.js';
 import { toolRegistryStatus } from './tool-registry.js';
 import { authorizeOrchestration } from './guard.js';
 import { executeOrchestrationTask } from './executor.js';
+import { createProjectWorkOrder } from './project-work-order.js';
 
 const router = express.Router();
 
@@ -19,6 +20,24 @@ router.post('/orchestrator/plan', (req, res) => {
   const command = req.body?.command;
   if (!command) return res.status(400).json({ ok: false, error: 'command is required' });
   res.json({ ok: true, ...routeCommand(command) });
+});
+
+router.post('/orchestrator/project-work-order', (req, res) => {
+  const auth = authorizeOrchestration(req);
+  if (!auth.ok) return res.status(auth.status).json({ ok: false, error: auth.error });
+  try {
+    const workOrder = createProjectWorkOrder(req.body?.command, {
+      outcome: req.body?.outcome,
+      projectType: req.body?.projectType,
+    });
+    return res.status(workOrder.approval.required ? 202 : 201).json({
+      ok: true,
+      execution: workOrder.approval.required ? 'awaiting_approval' : 'plan_created',
+      workOrder,
+    });
+  } catch (error) {
+    return res.status(400).json({ ok: false, error: error.message });
+  }
 });
 
 router.post('/orchestrator/command', async (req, res) => {
