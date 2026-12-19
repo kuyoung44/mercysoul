@@ -27,7 +27,7 @@ export function createProjectWorkOrder(command, options = {}) {
 
   const routed = routeCommand(request);
   const classification = highestRisk(request, routed.selectedTools);
-  const requiresApproval = classification.risk >= 'R2';
+  const requiresApproval = classification.risk >= 'R2' || routed.requiresApproval;
   const now = new Date().toISOString();
 
   return {
@@ -48,7 +48,6 @@ export function createProjectWorkOrder(command, options = {}) {
     selected_tools: routed.selectedTools.map(({ id, provider, capabilities, risk }) => ({ id, provider, capabilities, risk })),
     dependencies: routed.selectedTools.length ? [] : [{ name: 'Required execution adapter', status: 'missing', details: 'No provider matched automatically; manual capability discovery is required.' }],
     approval: { required: requiresApproval || routed.requiresApproval, granted: false, scope: null },
-    execution: { started: false, performed: false, reason: requiresApproval ? 'Consequential action requires explicit approval.' : 'Work order created; this endpoint plans but does not execute provider actions.' },
-    created_at: now,
+    execution: { started: false, performed: false, reason: requiresApproval ? 'Approval is required before provider execution.' : 'Work order created; this endpoint plans but does not execute provider actions.' },
   };
 }
