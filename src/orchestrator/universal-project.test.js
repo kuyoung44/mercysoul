@@ -125,3 +125,61 @@ test('prohibited actions are never authorized', () => {
   });
   assert.equal(result.allowed, false);
 });
+
+
+test('rejects malformed task values instead of silently accepting them', () => {
+  const result = validateProjectDefinition({ goal: 'Build', tasks: [null, 'not-a-task', []] });
+  assert.equal(result.valid, false);
+  assert.equal(result.errors.length, 3);
+});
+
+test('untrusted task definitions cannot mark tasks completed', () => {
+  const project = createProjectRecord({
+    goal: 'Build safely',
+    tasks: [
+      { id: 'plan', title: 'Plan', status: 'completed' },
+      { id: 'ship', title: 'Ship', dependsOn: ['plan'], status: 'completed' },
+    ],
+  });
+  assert.deepEqual(project.tasks.map(task => task.status), ['pending', 'pending']);
+  const plan = createProjectPlan({
+    ...project,
+    tasks: project.tasks.map(task => ({ ...task, status: 'completed' })),
+  });
+  assert.deepEqual(plan.tasks.map(task => task.status), ['ready', 'pending']);
+});
+
+test('invalid authorization clocks fail closed', () => {
+  const result = authorizeProjectAction({
+    projectId: 'p1',
+    action: { type: 'write', risk: ACTION_RISK.REVERSIBLE_WRITE },
+    resource: 'repo',
+    approval: {
+      status: 'approved', projectId: 'p1', action: 'write', resource: 'repo',
+      approvedAt: '2026-01-01T00:00:00.000Z', expiresAt: '2027-01-01T00:00:00.000Z',
+    },
+    now: 'not-a-date',
+  });
+  assert.equal(result.allowed, false);
+  assert.match(result.reason, /clock is invalid/);
+});
+
+test('future approvals and expiries preceding approval are rejected', () => {
+  const input = {
+    projectId: 'p1',
+    action: { type: 'write', risk: ACTION_RISK.REVERSIBLE_WRITE },
+    resource: 'repo',
+  };
+  const approval = {
+    status: 'approved', projectId: 'p1', action: 'write', resource: 'repo',
+    approvedAt: '2026-07-01T00:00:00.000Z', expiresAt: '2027-01-01T00:00:00.000Z',
+  };
+  assert.equal(authorizeProjectAction({
+    ...input, approval, now: '2026-06-01T00:00:00.000Z',
+  }).allowed, false);
+  assert.equal(authorizeProjectAction({
+    ...input,
+    approval: { ...approval, approvedAt: '2026-01-01T00:00:00.000Z', expiresAt: '2025-12-31T00:00:00.000Z' },
+    now: '2026-02-01T00:00:00.000Z',
+  }).allowed, false);
+});
