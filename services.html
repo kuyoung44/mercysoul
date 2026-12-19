@@ -22,15 +22,52 @@
 <section class="formbox"><h2>Start a project conversation</h2><p class="hint">Share the basics. This page prepares a message for you to copy; it does not send or store your information.</p>
 <form id="request">
 <label for="name">Your name or business</label><input id="name" name="name" maxlength="100" autocomplete="name" placeholder="How should we address you" required>
+<label for="email">Email address</label><input id="email" name="email" type="email" maxlength="180" autocomplete="email" placeholder="you@example.com" required>
+<label for="company">Business or organisation (optional)</label><input id="company" name="company" maxlength="120" autocomplete="organization" placeholder="Business name">
 <label for="service">What do you need?</label><select id="service" name="service" required><option value="">Choose a service</option><option>Website or landing page</option><option>AI assistant or chatbot</option><option>Workflow automation</option><option>Creative technology or branding</option><option>Technical troubleshooting</option><option>Other / not sure yet</option></select>
 <label for="budget">Estimated budget (optional)</label><select id="budget" name="budget"><option value="">Prefer to discuss</option><option>Under ₦50,000</option><option>₦50,000–₦150,000</option><option>₦150,000–₦500,000</option><option>Above ₦500,000</option><option>Not yet determined</option></select>
-<label for="details">What outcome are you looking for?</label><textarea id="details" name="details" maxlength="2000" placeholder="A few sentences about your goal, timeline, and any useful links…" required></textarea>
-<button type="submit">Prepare my project message</button>
-</form><div class="result" id="result" role="status" aria-live="polite"></div><button class="secondary" id="copy" type="button" hidden>Copy message</button><p class="privacy">Privacy first: no account is required, and nothing is transmitted by this form. Do not include passwords, payment details, or sensitive personal information.</p></section>
+<label for="details">What outcome are you looking for?</label><textarea id="details" name="details" maxlength="3000" placeholder="A few sentences about your goal, timeline, and any useful links…" required></textarea>
+<div aria-hidden="true" style="position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden"><label for="website">Leave this field empty</label><input id="website" name="website" tabindex="-1" autocomplete="off"></div>
+<button type="submit" id="submit">Send project enquiry</button>
+</form><div class="result" id="result" role="status" aria-live="polite"></div><p class="privacy">Your enquiry is sent securely to MercySoul Dominion and stored for follow-up. We only use these details to respond to your project request. Never include passwords, payment details, or sensitive personal information.</p></section>
 <footer class="foot">MercySoul Dominion · An independent creative technology and AI platform founded in Oyan, Osun State, Nigeria.<br>Clear scope. Honest expectations. Your approval before consequential action.</footer>
 </main>
 <script>
-const form=document.querySelector('#request'),result=document.querySelector('#result'),copy=document.querySelector('#copy');let prepared='';
-form.addEventListener('submit',e=>{e.preventDefault();const d=new FormData(form);prepared=['PROJECT ENQUIRY — MERCYSOUL DOMINION','', 'Name / business: '+d.get('name'),'Service: '+d.get('service'),'Budget: '+(d.get('budget')||'Prefer to discuss'),'Project details: '+d.get('details')].join('\n');result.textContent='Your project message is ready. Copy it and send it through a contact channel you trust.'+'\n\n'+prepared;result.style.display='block';copy.hidden=false;});
-copy.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(prepared);copy.textContent='Copied';}catch{result.textContent='Select and copy the message below manually:\n\n'+prepared;}});
+const form=document.querySelector('#request');
+const result=document.querySelector('#result');
+const submit=document.querySelector('#submit');
+form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  if(!form.reportValidity()) return;
+  const data=new FormData(form);
+  const payload={
+    name:data.get('name'),
+    email:data.get('email'),
+    company:data.get('company'),
+    serviceInterest:data.get('service'),
+    budget:data.get('budget'),
+    message:data.get('details'),
+    website:data.get('website')
+  };
+  submit.disabled=true;
+  submit.textContent='Sending securely…';
+  result.style.display='block';
+  result.textContent='Submitting your enquiry securely. Please wait.';
+  try{
+    const response=await fetch('/api/revenue/leads',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify(payload)
+    });
+    const body=await response.json().catch(()=>({}));
+    if(!response.ok||body.ok!==true) throw new Error(body.error||'Your enquiry could not be saved. Please try again.');
+    result.textContent=body.message||'Thank you. Your enquiry has been received.';
+    form.reset();
+  }catch(error){
+    result.textContent=error.message||'We could not submit your enquiry. Please try again later.';
+  }finally{
+    submit.disabled=false;
+    submit.textContent='Send project enquiry';
+  }
+});
 </script></body></html>
