@@ -1,0 +1,39 @@
+name: MercySoul Memory Runtime Security Tests
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "src/contracts/memory-security-policy.test.js"
+      - "docs/protocol/MEMORY-RUNTIME-SECURITY-TESTS.md"
+      - ".github/workflows/memory-runtime-security.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [develop]
+    paths:
+      - "src/contracts/memory-security-policy.test.js"
+      - "docs/protocol/MEMORY-RUNTIME-SECURITY-TESTS.md"
+      - ".github/workflows/memory-runtime-security.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: memory-runtime-security-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  reference-policy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test reference security policy
+        run: node --test src/contracts/memory-security-policy.test.js
