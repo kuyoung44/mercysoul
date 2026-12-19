@@ -23,6 +23,13 @@ test('flags financial and destructive production actions', () => {
   assert.equal(createProjectWorkOrder('Delete the production database').risk_class, 'R4');
 });
 
+test('reports registered providers without an installed adapter as a dependency', () => {
+  const order = createProjectWorkOrder('Create a Canva presentation for the product launch');
+  const canva = order.selected_tools.find((tool) => tool.id === 'canva');
+  assert.equal(canva.adapterInstalled, false);
+  assert.ok(order.dependencies.some((item) => item.name === 'Canva execution adapter' && item.status === 'missing'));
+});
+
 test('rejects empty and oversized commands', () => {
   assert.throws(() => createProjectWorkOrder('  '), /command is required/);
   assert.throws(() => createProjectWorkOrder('x'.repeat(10001)), /10000 characters/);
