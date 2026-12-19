@@ -1,7 +1,7 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://mercysoul.vercel.app/schemas/memory/v1/memory.schema.json",
-  "title": "MercySoul Memory Record v1.0.0",
+  "title": "MercySoul Memory Record v1.0",
   "description": "Frozen provider-independent memory record contract. See docs/protocol/MEMORY-COMPATIBILITY.md.",
   "type": "object",
   "additionalProperties": false,
@@ -18,7 +18,7 @@
     "lifecycle"
   ],
   "properties": {
-    "schema_version": { "const": "1.0.0" },
+    "schema_version": { "const": "1.0" },
     "memory_id": { "type": "string", "format": "uuid" },
     "owner_id": { "type": "string", "format": "uuid" },
     "workspace_id": { "type": ["string", "null"], "format": "uuid" },
