@@ -331,7 +331,7 @@ app.post('/api/revenue/quotes', async (req, res) => {
   try {
     const result = await createApprovedQuoteOrder({ ...(req.body || {}), approvedBy: 'authorized-admin' });
     persistEventBestEffort({ eventType: 'revenue_quote_approved', requestId: req.requestId, payload: { reference: result.order.reference, amountNgn: result.order.amountNgn, currency: result.order.currency } });
-    return res.status(201).json(result);
+    return res.status(201).json({ success: true, ...result });
   } catch (error) {
     return res.status(error.status || 503).json({ ok: false, error: error.message || 'Unable to create quote', code: error.code || 'QUOTE_CREATE_FAILED', requestId: req.requestId });
   }
