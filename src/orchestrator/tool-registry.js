@@ -1,3 +1,5 @@
+import { getAdapter } from './adapters.js';
+
 const tools = [
   { id: 'github', provider: 'GitHub', capabilities: ['repo.read','repo.write','branches','commits','pull_requests','issues','workflows'], risk: 'write' },
   { id: 'supabase', provider: 'Supabase', capabilities: ['projects','sql','tables','migrations','edge_functions','logs'], risk: 'write' },
@@ -22,7 +24,7 @@ const tools = [
 ];
 
 export function listTools() {
-  return tools.map(tool => ({ ...tool, status: 'available-to-orchestrator' }));
+  return tools.map(tool => ({ ...tool, adapterInstalled: Boolean(getAdapter(tool.id)), status: getAdapter(tool.id) ? 'adapter-installed' : 'registry-only' }));
 }
 
 export function findTool(id) {

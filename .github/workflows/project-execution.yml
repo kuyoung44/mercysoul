@@ -1,0 +1,35 @@
+name: MercySoul Project Execution
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [develop]
+    paths:
+      - "src/orchestrator/**"
+      - "docs/protocol/AUTONOMOUS-PROJECT-EXECUTION-v1.md"
+      - "schemas/project-work-order-v1.schema.json"
+      - ".github/workflows/project-execution.yml"
+permissions:
+  contents: read
+concurrency:
+  group: project-execution-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  project-work-order:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test project work-order planner
+        run: node --test src/orchestrator/project-work-order.test.js
+      - name: Syntax-check orchestrator modules
+        run: |
+          node --check src/orchestrator/project-work-order.js
+          node --check src/orchestrator/http.js
+          node --check src/orchestrator/tool-registry.js
+      - name: Validate project work-order schema JSON
+        run: node --input-type=module -e "import { readFileSync } from 'node:fs'; JSON.parse(readFileSync('schemas/project-work-order-v1.schema.json', 'utf8')); console.log('Project work-order schema JSON is valid')"
