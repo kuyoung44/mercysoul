@@ -168,10 +168,14 @@ export async function verifyPaystackPayment(referenceInput, options = {}) {
   if (!response.ok || payload.status !== true || !payload.data) throw Object.assign(new Error('Paystack transaction verification is unavailable.'), { status: 502, code: 'PAYSTACK_VERIFICATION_FAILED' });
   const transaction = payload.data;
   if (['failed', 'abandoned'].includes(transaction.status)) {
-    await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&status=eq.pending`, {
-      method: 'PATCH', prefer: 'return=minimal',
+    const failedRows = await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&status=eq.pending`, {
+      method: 'PATCH', prefer: 'return=representation',
       body: { status: 'failed', paystack_transaction_id: String(transaction.id || ''), metadata: { ...order.metadata, payment_failed_at: new Date().toISOString(), payment_provider: 'paystack' } }
     });
+    if (!Array.isArray(failedRows) || failedRows[0]?.status !== 'failed') {
+      const latest = await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&select=status`);
+      if (latest?.[0]?.status !== 'failed') return { ok: false, status: latest?.[0]?.status || 'pending', reference, message: 'Provider reports failure; stored order status could not be confirmed.' };
+    }
     return { ok: false, status: 'failed', reference };
   }
   const exactMatch = transaction.status === 'success'
@@ -179,9 +183,13 @@ export async function verifyPaystackPayment(referenceInput, options = {}) {
     && transaction.currency === order.currency
     && String(transaction.customer?.email || '').toLowerCase() === String(order.customer_email).toLowerCase();
   if (!exactMatch) return { ok: false, status: 'pending', reference, message: 'Payment is not confirmed. Amount, currency, customer, and provider status must all match.' };
-  await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&status=eq.pending`, {
-    method: 'PATCH', prefer: 'return=minimal',
+  const paidRows = await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&status=eq.pending`, {
+    method: 'PATCH', prefer: 'return=representation',
     body: { status: 'paid', paid_at: new Date().toISOString(), paystack_transaction_id: String(transaction.id), metadata: { ...order.metadata, payment_verified_at: new Date().toISOString(), payment_provider: 'paystack' } }
   });
+  if (!Array.isArray(paidRows) || paidRows[0]?.status !== 'paid') {
+    const latest = await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&select=status`);
+    if (latest?.[0]?.status !== 'paid') return { ok: false, status: latest?.[0]?.status || 'pending', reference, message: 'Paystack reports success, but the stored order status could not be confirmed. Do not pay again; contact MercySoul Dominion.' };
+  }
   return { ok: true, status: 'paid', reference, transactionId: String(transaction.id) };
 }
