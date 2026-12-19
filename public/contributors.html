@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Meet the people contributing publicly to MercySoul Dominion open-source work. Explore repository activity and learn how to contribute.">
+<meta name="theme-color" content="#080711">
+<title>Contributors & Open Source Network — MercySoul Dominion</title>
+<style>
+:root{color-scheme:dark;--bg:#080711;--panel:#12101d;--panel2:#191526;--gold:#e8c65a;--muted:#aaa5b5;--line:#383044;--green:#9ed8b0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#29203c 0,transparent 55%),var(--bg);color:#f7f3e8;font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--gold)}a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.shell{width:min(1080px,100%);margin:auto;padding:22px 18px 56px}
+header{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px 0 20px;border-bottom:1px solid var(--line)}
+.brand{font-weight:850;letter-spacing:.04em}.brand span{color:var(--gold)}.toplink{font-size:.88rem;text-decoration:none}
+.eyebrow{color:var(--gold);font-size:.76rem;font-weight:800;letter-spacing:.15em;text-transform:uppercase}
+.hero{padding:38px 0 24px;max-width:790px}h1{font-size:clamp(2rem,6vw,3.6rem);line-height:1.04;margin:10px 0 14px;letter-spacing:-.035em}
+.hero p{color:#c5bfce;font-size:1.05rem;margin:0;max-width:700px}
+.pills{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.pill{border:1px solid #76632e;color:var(--gold);border-radius:99px;padding:5px 10px;font-size:.76rem;font-weight:750}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:10px 0 22px}
+.stat,.panel{background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}
+.stat strong{display:block;font-size:1.5rem;color:var(--gold)}.stat span{color:var(--muted);font-size:.8rem}
+.section-head{display:flex;justify-content:space-between;align-items:end;gap:14px;margin:28px 0 12px}.section-head h2{font-size:1.2rem;margin:0}.section-head p{color:var(--muted);font-size:.82rem;margin:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.person{display:flex;align-items:flex-start;gap:14px;min-width:0;background:linear-gradient(160deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:16px;padding:16px}
+.avatar{width:64px;height:64px;border-radius:50%;object-fit:cover;background:#282337;border:1px solid #4b425d;flex:none}
+.person-main{min-width:0;flex:1}.person-name{font-weight:800;font-size:1.02rem;overflow-wrap:anywhere}.handle{color:var(--muted);font-size:.88rem;overflow-wrap:anywhere}
+.count{display:inline-block;margin-top:8px;color:var(--gold);font-size:.76rem;border:1px solid #5d502a;border-radius:99px;padding:3px 8px}
+.project{display:flex;justify-content:space-between;align-items:center;gap:14px}.project p{color:var(--muted);margin:5px 0;font-size:.9rem}.project h3{margin:0;font-size:1rem}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.button{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;border-radius:99px;padding:10px 15px;font-size:.86rem;font-weight:800;border:1px solid var(--gold);color:var(--gold)}
+.button.primary{background:var(--gold);color:#17120a}
+.note{border-left:3px solid var(--gold);padding:12px 14px;background:#211b2d;border-radius:0 10px 10px 0;color:#d8d1df;font-size:.86rem;margin-top:16px}
+.state{padding:22px;border:1px dashed #51475e;border-radius:14px;color:var(--muted);text-align:center;grid-column:1/-1}
+footer{margin-top:34px;border-top:1px solid var(--line);padding-top:18px;color:var(--muted);font-size:.82rem}
+@media(max-width:680px){.shell{padding:15px 13px 40px}.grid{grid-template-columns:1fr}.stats{gap:8px}.stat{padding:12px}.stat strong{font-size:1.25rem}.section-head{align-items:start;flex-direction:column}.project{align-items:flex-start;flex-direction:column}.avatar{width:54px;height:54px}}
+</style>
+</head>
+<body><main class="shell">
+<header><a class="brand" href="/" style="color:inherit;text-decoration:none">MERCYSOUL <span>DOMINION</span></a><a class="toplink" href="/">← Back to Dominion</a></header>
+<section class="hero">
+<div class="eyebrow">44MS16_09 · Open-source network</div>
+<h1>Build together.<br><span style="color:var(--gold)">Leave useful work behind.</span></h1>
+<p>A public directory of GitHub accounts contributing to MercySoul Dominion's open-source repository, with a clear path for new collaborators.</p>
+<div class="pills"><span class="pill">PUBLIC REPOSITORY ACTIVITY</span><span class="pill">GLOBAL PARTICIPATION</span><span class="pill">HUMAN-VERIFIED ROLES</span></div>
+</section>
+<section class="stats" aria-label="Network summary">
+<div class="stat"><strong id="contributorCount">—</strong><span>Public contributors</span></div>
+<div class="stat"><strong id="commitCount">—</strong><span>Recorded contributions</span></div>
+<div class="stat"><strong>1</strong><span>Tracked open-source repository</span></div>
+</section>
+<div class="section-head"><div><div class="eyebrow">The people</div><h2>Repository contributors</h2></div><p id="updatedAt">Loading public GitHub activity…</p></div>
+<section class="grid" id="contributors" aria-live="polite"><div class="state">Loading contributor records from GitHub…</div></section>
+<div class="note"><strong>Verification boundary:</strong> GitHub contribution counts reflect public repository activity only. They do not prove identity, employment, skill level, endorsement, or maintainer authority. MercySoul maintainer roles are assigned separately and must be explicitly verified.</div>
+<div class="section-head"><div><div class="eyebrow">Open work</div><h2>Project directory</h2></div></div>
+<section class="panel project">
+<div><h3>MercySoul OS — Core repository</h3><p>Governance, orchestration, public demos, documentation and the evolving MercySoul Dominion codebase.</p><a href="https://github.com/kuyoung44/mercysoul" target="_blank" rel="noopener noreferrer">github.com/kuyoung44/mercysoul ↗</a></div>
+<a class="button" href="https://github.com/kuyoung44/mercysoul/issues" target="_blank" rel="noopener noreferrer">View open issues</a>
+</section>
+<div class="section-head"><div><div class="eyebrow">Join the work</div><h2>Contribution pathway</h2></div></div>
+<section class="panel">
+<p style="margin-top:0;color:#d2ccda">Start with a small, reviewable contribution. Read the repository guidance, choose an open issue, discuss substantial changes before implementation, and submit a pull request with tests or evidence.</p>
+<ol style="color:#c5bfce;padding-left:21px"><li>Read the repository README and contribution instructions.</li><li>Choose an issue or propose a focused improvement.</li><li>Work in your own branch or fork.</li><li>Submit a pull request describing scope, tests and limitations.</li><li>Wait for review; merging and maintainer permissions remain restricted.</li></ol>
+<div class="actions"><a class="button primary" href="https://github.com/kuyoung44/mercysoul" target="_blank" rel="noopener noreferrer">Explore repository</a><a class="button" href="https://github.com/kuyoung44/mercysoul/issues/new" target="_blank" rel="noopener noreferrer">Propose an issue</a></div>
+</section>
+<footer><strong style="color:var(--gold)">MERCYSOUL DOMINION · 44MS16 VISION</strong><br>Fi Ìlànà gbé mi ró. Let principle and discipline uphold me.<br>Public contributor data is fetched from GitHub when this page loads. This page does not create accounts, store profiles, or grant repository permissions.</footer>
+</main>
+<script>
+const API='https://api.github.com/repos/kuyoung44/mercysoul/contributors?per_page=30';
+const grid=document.getElementById('contributors');
+function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
+function showState(message){grid.replaceChildren(make('div','state',message))}
+async function loadContributors(){
+ try{
+  const response=await fetch(API,{headers:{Accept:'application/vnd.github+json'}});
+  if(!response.ok)throw new Error(response.status===403?'GitHub rate limit reached. Try again later.':'GitHub returned '+response.status+'.');
+  const records=await response.json();
+  if(!Array.isArray(records))throw new Error('Unexpected contributor response.');
+  const people=records.filter(person=>person&&person.type==='User'&&person.login&&person.html_url);
+  const total=people.reduce((sum,person)=>sum+(Number(person.contributions)||0),0);
+  document.getElementById('contributorCount').textContent=String(people.length);
+  document.getElementById('commitCount').textContent=total.toLocaleString();
+  document.getElementById('updatedAt').textContent='Live public repository snapshot';
+  if(!people.length){showState('No public contributor records are available yet. Be the first to contribute.');return}
+  grid.replaceChildren();
+  for(const person of people){
+   const card=make('article','person');
+   const avatar=make('img','avatar');avatar.src=person.avatar_url||'';avatar.alt='';avatar.loading='lazy';avatar.referrerPolicy='no-referrer';
+   const details=make('div','person-main');
+   const name=make('div','person-name',person.login);
+   const link=make('a','handle','@'+person.login);link.href=person.html_url;link.target='_blank';link.rel='noopener noreferrer';
+   const count=make('span','count',(Number(person.contributions)||0).toLocaleString()+' public contributions');
+   details.append(name,link,document.createElement('br'),count);card.append(avatar,details);grid.append(card);
+  }
+ }catch(error){
+  document.getElementById('contributorCount').textContent='—';
+  document.getElementById('commitCount').textContent='—';
+  document.getElementById('updatedAt').textContent='Live data unavailable';
+  showState((error&&error.message?error.message:'Unable to load GitHub contributor data.')+' The repository link below remains available.');
+ }
+}
+loadContributors();
+</script>
+</body></html>
