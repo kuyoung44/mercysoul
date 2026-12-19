@@ -1,0 +1,62 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
+import { submitRevenueLead, createApprovedQuoteOrder, verifyPaystackWebhookSignature, revenueEngineStatus } from './revenue-engine.js';
+
+function response(status, data) {
+  return { ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(data), json: async () => data };
+}
+
+test('revenue status reports payment readiness without exposing secrets', () => {
+  const status = revenueEngineStatus({ SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'secret', PAYSTACK_SECRET_KEY: 'paystack', KYC_SIGNING_SECRET: 'kyc' });
+  assert.equal(status.livePaymentsReady, true);
+  assert.equal(JSON.stringify(status).includes('secret'), false);
+});
+
+test('lead intake validates and persists through the private database API', async () => {
+  let request;
+  const result = await submitRevenueLead({ name: 'Ada Customer', email: 'ADA@example.com', serviceInterest: 'Website', message: 'I need a website for my shop.' }, {
+    env: { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'server-only' },
+    fetchImpl: async (url, options) => { request = { url, options }; return response(201, [{ id: 'lead-1' }]); }
+  });
+  assert.equal(result.leadId, 'lead-1');
+  assert.equal(request.options.method, 'POST');
+  assert.equal(request.options.headers.Authorization, 'Bearer server-only');
+  assert.equal(JSON.parse(request.options.body).email, 'ada@example.com');
+});
+
+test('lead honeypot accepts bots without storing their content', async () => {
+  let called = false;
+  const result = await submitRevenueLead({ website: 'spam', name: 'Bot', email: 'bot@example.com' }, { fetchImpl: async () => { called = true; } });
+  assert.equal(result.accepted, true);
+  assert.equal(called, false);
+});
+
+test('invalid lead data is rejected before persistence', async () => {
+  await assert.rejects(() => submitRevenueLead({ name: 'A', email: 'bad', serviceInterest: 'Website', message: 'too short' }, { fetchImpl: async () => { throw new Error('must not call'); } }), /name with at least 2 characters/);
+});
+
+test('quote creation uses server-side amount and records approved quote metadata', async () => {
+  let inserted;
+  const result = await createApprovedQuoteOrder({ serviceId: 'website', serviceName: 'Business website', customerName: 'Ada Customer', customerEmail: 'ada@example.com', amountNgn: 25000, approvedBy: 'founder' }, {
+    env: { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'server-only' },
+    fetchImpl: async (_url, options) => { inserted = JSON.parse(options.body); return response(201, [{ id: 'order-1', reference: inserted.reference, status: 'pending', amount_ngn: 25000, currency: 'NGN' }]); }
+  });
+  assert.equal(result.order.amountNgn, 25000);
+  assert.equal(inserted.amount_kobo, 2500000);
+  assert.equal(inserted.status, 'pending');
+  assert.equal(inserted.metadata.quote_status, 'approved');
+});
+
+test('quote creation rejects invalid amounts', async () => {
+  await assert.rejects(() => createApprovedQuoteOrder({ serviceId: 'x', serviceName: 'X', customerName: 'Ada', customerEmail: 'ada@example.com', amountNgn: 0, approvedBy: 'founder' }), /Quote amount/);
+});
+
+test('Paystack webhook signature uses timing-safe SHA-512 HMAC comparison', () => {
+  const body = Buffer.from('{"event":"charge.success"}');
+  const secret = 'test-secret';
+  const signature = crypto.createHmac('sha512', secret).update(body).digest('hex');
+  assert.equal(verifyPaystackWebhookSignature(body, signature, secret), true);
+  assert.equal(verifyPaystackWebhookSignature(body, signature.slice(1), secret), false);
+  assert.equal(verifyPaystackWebhookSignature(body, signature, 'wrong-secret'), false);
+});
