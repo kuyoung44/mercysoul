@@ -51,7 +51,7 @@ export function revenueEngineStatus(env = process.env) {
     databaseConfigured: db.configured,
     paystackConfigured: Boolean(clean(env.PAYSTACK_SECRET_KEY, 300)),
     kycConfigured: Boolean(clean(env.KYC_SIGNING_SECRET, 300)),
-    livePaymentsReady: db.configured && Boolean(clean(env.PAYSTACK_SECRET_KEY, 300)) && Boolean(clean(env.KYC_SIGNING_SECRET, 300)),
+    checkoutPrerequisitesConfigured: db.configured && Boolean(clean(env.PAYSTACK_SECRET_KEY, 300)) && Boolean(clean(env.KYC_SIGNING_SECRET, 300)),
     publicLeadIntakeReady: db.configured
   };
 }
@@ -100,7 +100,7 @@ export async function createApprovedQuoteOrder(input = {}, options = {}) {
     reference, service_id: serviceId, service_name: serviceName, customer_name: customerName,
     customer_email: customerEmail, amount_ngn: amountNgn, amount_kobo: amountNgn * 100,
     currency: 'NGN', status: 'pending', metadata: {
-      quote_status: 'approved', approved_by: approvedBy, approved_at: new Date().toISOString(),
+      quote_status: 'approved', service_id: serviceId, approved_by: approvedBy, approved_at: new Date().toISOString(),
       quote_notes: clean(input.notes, 1000), payment_provider: 'paystack'
     }
   };
