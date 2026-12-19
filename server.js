@@ -312,13 +312,13 @@ app.get('/api/governance/kyc-payment', (_req, res) => res.json({ ok: true, ...ky
 app.get('/api/magnetic/talisman', (_req, res) => res.redirect('/magnetic-talisman.svg'));
 app.post('/api/magnetic/interaction', (req, res) => { const result = trackMagneticInteraction({ type: req.body?.type, source: req.body?.source || 'social-network' }); persistEventBestEffort({ eventType: 'magnetic_interaction', requestId: req.requestId, payload: { type: req.body?.type || null, source: req.body?.source || 'social-network', result } }); res.json({ ok: true, requestId: req.requestId, ...result }); });
 // Revenue Engine v1: lead intake, founder-approved quotes, and provider-verified checkout.
-app.get('/api/revenue/status', (_req, res) => res.status(200).json({ ok: true, revenue: revenueEngineStatus() }));
+app.get('/api/revenue/status', (_req, res) => res.status(200).json({ success: true, ok: true, revenue: revenueEngineStatus() }));
 app.post('/api/revenue/leads', async (req, res) => {
   if (!validateOrigin(req)) return res.status(403).json({ ok: false, error: 'Origin not allowed' });
   try {
     const result = await submitRevenueLead(req.body || {});
     if (result.leadId) persistEventBestEffort({ eventType: 'revenue_lead_created', requestId: req.requestId, payload: { leadId: result.leadId, serviceInterest: String(req.body?.serviceInterest || '').slice(0, 80) } });
-    return res.status(201).json(result);
+    return res.status(201).json({ success: true, ...result });
   } catch (error) {
     return res.status(error.status || 503).json({ ok: false, error: error.message || 'Unable to save enquiry', code: error.code || 'LEAD_INTAKE_FAILED', requestId: req.requestId });
   }
@@ -340,7 +340,7 @@ app.post('/api/revenue/checkout', async (req, res) => {
   if (!validateOrigin(req)) return res.status(403).json({ ok: false, error: 'Origin not allowed' });
   try {
     const result = await initializePaystackCheckout(req.body || {});
-    return res.status(200).json(result);
+    return res.status(200).json({ success: true, ...result });
   } catch (error) {
     return res.status(error.status || 503).json({ ok: false, error: error.message || 'Unable to initialize checkout', code: error.code || 'CHECKOUT_FAILED', requestId: req.requestId });
   }
@@ -349,10 +349,10 @@ app.post('/api/revenue/paystack/webhook', async (req, res) => {
   const rawBody = req.rawBody;
   const signature = req.get('x-paystack-signature') || '';
   if (!rawBody || !verifyPaystackWebhookSignature(rawBody, signature)) return res.status(401).json({ ok: false, error: 'Invalid Paystack signature' });
-  if (req.body?.event !== 'charge.success') return res.status(200).json({ ok: true, received: true, ignored: true });
+  if (req.body?.event !== 'charge.success') return res.status(200).json({ success: true, ok: true, received: true, ignored: true });
   try {
     const result = await verifyPaystackPayment(req.body?.data?.reference);
-    return res.status(200).json({ ok: true, received: true, payment: result });
+    return res.status(200).json({ success: true, ok: true, received: true, payment: result });
   } catch (error) {
     return res.status(503).json({ ok: false, error: error.message || 'Payment verification unavailable' });
   }
@@ -360,7 +360,7 @@ app.post('/api/revenue/paystack/webhook', async (req, res) => {
 app.get('/api/revenue/paystack/return', async (req, res) => {
   try {
     const result = await verifyPaystackPayment(req.query?.reference);
-    return res.status(result.ok ? 200 : 202).json({ ok: result.ok, payment: result, message: result.ok ? 'Payment verified by Paystack.' : 'Payment is not yet confirmed. Please wait for verification.' });
+    return res.status(result.ok ? 200 : 202).json({ success: result.ok, ok: result.ok, payment: result, message: result.ok ? 'Payment verified by Paystack.' : 'Payment is not yet confirmed. Please wait for verification.' });
   } catch (error) {
     return res.status(error.status || 503).json({ ok: false, error: error.message || 'Payment verification unavailable' });
   }
