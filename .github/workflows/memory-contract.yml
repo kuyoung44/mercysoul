@@ -2,6 +2,7 @@ name: MercySoul Memory Contract
 
 on:
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop]
     paths:
       - "schemas/memory/**"
