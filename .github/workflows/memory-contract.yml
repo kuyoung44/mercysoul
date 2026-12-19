@@ -1,6 +1,13 @@
 name: MercySoul Memory Contract
 
 on:
+  push:
+    branches: [develop]
+    paths:
+      - "schemas/memory/**"
+      - "docs/protocol/**"
+      - "src/contracts/memory-v1.test.js"
+      - ".github/workflows/memory-contract.yml"
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [develop]
