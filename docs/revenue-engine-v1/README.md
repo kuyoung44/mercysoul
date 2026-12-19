@@ -9,7 +9,7 @@ Status: staging implementation; production activation is blocked pending isolate
 - Paystack initialization uses the stored server-side order amount in kobo.
 - Payment confirmation is based only on Paystack's server-to-server verification API and exact matching of transaction status, amount, currency, and customer email.
 - Paystack webhook signatures use HMAC-SHA512 over the original request bytes and timing-safe comparison.
-- Payment initialization is fail-closed unless a signed, unexpired KYC assertion is valid.
+- Payment initialization is fail-closed unless a signed, unexpired KYC assertion is valid and its subject matches the quoted customer's email.
 - The customer cannot mark an order paid by uploading a screenshot or submitting a claim.
 
 ## Existing database contract verified read-only
