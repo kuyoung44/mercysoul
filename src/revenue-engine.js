@@ -134,7 +134,7 @@ export async function initializePaystackCheckout(input = {}, options = {}) {
   if (!order) throw Object.assign(new Error('Quote not found.'), { status: 404 });
   if (String(kyc.subject || '').toLowerCase() !== String(order.customer_email || '').toLowerCase()) throw Object.assign(new Error('KYC assertion does not match the quoted customer.'), { status: 403, code: 'KYC_SUBJECT_MISMATCH' });
   if (order.status !== 'pending' || order.metadata?.quote_status !== 'approved') throw Object.assign(new Error('This quote is not payable.'), { status: 409 });
-  const callback = clean(env.PAYSTACK_CALLBACK_URL, 500) || 'https://mercysoul.vercel.app/services.html?payment=return';
+  const callback = clean(env.PAYSTACK_CALLBACK_URL, 500) || 'https://mercysoul.vercel.app/payment-return.html';
   const response = await fetchImpl('https://api.paystack.co/transaction/initialize', {
     method: 'POST',
     headers: { Authorization: `Bearer ${secret}`, 'Content-Type': 'application/json' },
