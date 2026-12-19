@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mercysoul.vercel.app/schemas/project-work-order-v1.schema.json",
+  "title": "MercySoul Project Work Order v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "task_id", "request", "status", "risk_class", "acceptance_criteria", "approval"],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "task_id": { "type": "string", "minLength": 1, "maxLength": 128 },
+    "request": { "type": "string", "minLength": 1, "maxLength": 10000 },
+    "outcome": { "type": "string", "maxLength": 5000 },
+    "project_type": { "type": "string", "maxLength": 128 },
+    "status": { "enum": ["not_started", "in_progress", "completed_verified", "completed_with_limits", "blocked_external_dependency", "awaiting_approval"] },
+    "risk_class": { "enum": ["R0", "R1", "R2", "R3", "R4"] },
+    "assumptions": { "type": "array", "items": { "type": "string", "maxLength": 2000 } },
+    "constraints": { "type": "array", "items": { "type": "string", "maxLength": 2000 } },
+    "acceptance_criteria": { "type": "array", "minItems": 1, "items": { "type": "object", "additionalProperties": false, "required": ["criterion", "status"], "properties": { "criterion": { "type": "string" }, "status": { "enum": ["pending", "passed", "failed", "not_applicable"] }, "evidence": { "type": "array", "items": { "type": "string" } }, "reason": { "type": "string" } } } },
+    "artifacts": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["description", "location"], "properties": { "description": { "type": "string" }, "location": { "type": "string" }, "version": { "type": "string" } } } },
+    "dependencies": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["name", "status"], "properties": { "name": { "type": "string" }, "status": { "enum": ["available", "missing", "awaiting_permission", "failed"] }, "details": { "type": "string" } } } },
+    "approval": { "type": "object", "additionalProperties": false, "required": ["required", "granted"], "properties": { "required": { "type": "boolean" }, "granted": { "type": "boolean" }, "scope": { "type": "string" }, "evidence": { "type": "string" } } },
+    "verification": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["check", "result"], "properties": { "check": { "type": "string" }, "result": { "enum": ["passed", "failed", "skipped", "not_run"] }, "evidence": { "type": "string" } } } },
+    "blockers": { "type": "array", "items": { "type": "string" } },
+    "next_action": { "type": "string", "maxLength": 2000 }
+  }
+}
