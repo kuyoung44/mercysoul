@@ -63,6 +63,27 @@ export default async function handler(req, res) {
     }
   }
 
+  if (requestPath === '/api/legacy44/status') {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store');
+    if (req.method !== 'GET') {
+      res.statusCode = 405;
+      res.setHeader('Allow', 'GET');
+      return res.end(JSON.stringify({ ok: false, error: 'Method Not Allowed' }));
+    }
+    const expected = String(process.env.LEGACY44_ASSISTANT_ACCESS_KEY || '');
+    const supplied = String(req.headers['x-legacy44-access-key'] || '');
+    const crypto = await import('node:crypto');
+    const a = Buffer.from(expected);
+    const b = Buffer.from(supplied);
+    if (!expected || !supplied || a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+      res.statusCode = 401;
+      return res.end(JSON.stringify({ ok: false, error: 'Invalid private access key.' }));
+    }
+    const ready = Boolean(String(process.env.OPENAI_API_KEY || '').trim());
+    return res.end(JSON.stringify({ ok: true, ready }));
+  }
+
   if (requestPath === '/api/legacy44/chat') {
     res.setHeader('Content-Type', 'application/json; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store');
