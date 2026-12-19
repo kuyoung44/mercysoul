@@ -1,14 +1,19 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { withSupabase } from "npm:@supabase/server@1";
-import { unwrapRpcResult } from "../../../src/worker/rpc-result.js";
 
 const WORKER = Deno.env.get("WORKER_NAME") ?? "mercysoul-background";
 
-function safeCode(error: unknown): string {
-  if (error && typeof error === "object" && "code" in error && typeof error.code === "string") {
-    return error.code;
+function unwrapRpcResult(name: string, result: { data: unknown; error: unknown }): unknown {
+  if (!result || typeof result !== "object" || Array.isArray(result)) {
+    throw new TypeError(`${name} returned an invalid RPC result envelope`);
   }
-  return "WORKER_RPC_FAILURE";
+  if (result.error) {
+    const code = result.error && typeof result.error === "object" && "code" in result.error
+      ? String((result.error as { code: unknown }).code)
+      : "WORKER_RPC_FAILURE";
+    throw Object.assign(new Error(`${name} failed`), { code });
+  }
+  return result.data ?? null;
 }
 
 async function callRpc(
@@ -22,12 +27,11 @@ async function callRpc(
 Deno.serve(withSupabase({ auth: "secret" }, async (_request, ctx) => {
   const started = Date.now();
   try {
-    // mercysoul_heartbeat RETURNS void; its successful response has no JSON body.
+    // mercysoul_heartbeat RETURNS void; a successful RPC may resolve with data=null.
     await callRpc(ctx.supabaseAdmin, "mercysoul_heartbeat", {
       p_worker_name: WORKER,
       p_metadata: { mode: "PROTECTED", externalMutation: false, agentProtection: "enabled", behaviorVerification: "required" },
     });
-
     const jobs = await callRpc(ctx.supabaseAdmin, "mercysoul_claim_audit_batch", {
       p_worker_name: WORKER,
       p_limit: 10,
@@ -39,7 +43,6 @@ Deno.serve(withSupabase({ auth: "secret" }, async (_request, ctx) => {
       stage: job.stage,
       agentProtection: job.payload?.agent_id || job.payload?.agentId ? "registered-agent-protection-required" : "not_applicable",
     }));
-
     await callRpc(ctx.supabaseAdmin, "mercysoul_heartbeat", {
       p_worker_name: WORKER,
       p_metadata: {
@@ -47,13 +50,14 @@ Deno.serve(withSupabase({ auth: "secret" }, async (_request, ctx) => {
         behaviorVerification: "required", processed: results.length, durationMs: Date.now() - started,
       },
     });
-
     return Response.json({ ok: true, worker: WORKER, mode: "PROTECTED", externalMutation: false, observed: results.length, results });
   } catch (error) {
     console.error(JSON.stringify({
       event: "mercysoul_background_failed",
       worker: WORKER,
-      code: safeCode(error),
+      code: error && typeof error === "object" && "code" in error
+        ? String((error as { code: unknown }).code)
+        : "WORKER_RPC_FAILURE",
       errorName: error instanceof Error ? error.name : "UnknownError",
     }));
     return Response.json({ ok: false, worker: WORKER, code: "WORKER_UPSTREAM_FAILURE" }, { status: 502 });
