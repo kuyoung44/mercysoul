@@ -60,7 +60,7 @@ form.addEventListener('submit',async event=>{
       body:JSON.stringify(payload)
     });
     const body=await response.json().catch(()=>({}));
-    if(!response.ok||body.ok!==true) throw new Error(body.error||'Your enquiry could not be saved. Please try again.');
+    if(!response.ok||(body.success!==true&&body.ok!==true)) throw new Error(body.error||'Your enquiry could not be saved. Please try again.');
     result.textContent=body.message||'Thank you. Your enquiry has been received.';
     form.reset();
   }catch(error){
