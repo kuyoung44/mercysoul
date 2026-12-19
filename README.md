@@ -7,6 +7,8 @@ MercySoul OS is the JavaScript orchestration and governance codebase within the 
 - **Founder & Builder:** Anuoluwapo Adeoye
 - **Repository:** https://github.com/kuyoung44/mercysoul
 - **Project website:** https://mercysoul.vercel.app
+- **[Unified LEGACY_44 Workspace](/workspace)** — phone-first operations hub with the existing Command Center and controlled self-build workflow.
+- **[Workspace Self-Build Operating Model](docs/UNIFIED_WORKSPACE_SELF_BUILD.md)** — automatic verification and review-gated updates.
 - **[MercySoul Dominion Brand Page](brand.html)** — public identity, mission, founder profile, seven principles, and Vision Brain overview.
 - **[AI Engineering Portfolio](docs/AI_ENGINEERING_PORTFOLIO.md)** — selected source files, tests, development instructions, and evidence boundaries.
 - **[Data Analytics Portfolio](data-analytics/PORTFOLIO.md)** — SQL and Python case studies, source notes, reproducible analysis, and verification.
