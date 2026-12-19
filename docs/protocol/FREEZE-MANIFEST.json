@@ -2,10 +2,10 @@
   "contract_id": "MSD-MEM-001",
   "contract_release": "1.0.0",
   "record_schema_version": "1.0",
-  "status": "freeze-candidate",
-  "frozen_at": null,
+  "status": "frozen",
+  "frozen_at": "2026-12-19T03:58:15Z",
   "baseline_branch": "develop",
-  "candidate_branch": "docs/freeze-memory-contract-v1",
+  "candidate_branch": null,
   "canonical_schema": {
     "path": "schemas/memory/v1/memory.schema.json",
     "git_blob_sha1": "07a550d83e7a50be3835d50a33eb22b3d42e7fe4",
@@ -13,12 +13,20 @@
   },
   "compatibility_policy": "docs/protocol/MEMORY-COMPATIBILITY.md",
   "versioning_policy": "docs/protocol/MEMORY-VERSIONING.md",
-  "provider_connection_gate": "closed_until_contract_and_security_tests_pass",
+  "provider_connection_gate": "closed_pending_runtime_security_and_provider_privacy_tests",
   "change_control": [
     "Never overwrite a released schema file.",
     "Patch releases must not change accepted record shape or meaning.",
     "Minor releases must preserve old records and old consumer behaviour.",
     "Breaking changes require a new major schema path and migration plan.",
     "Every release requires compatibility tests, security review, and human approval."
-  ]
+  ],
+  "freeze_commit_sha": "b9f35062d572c6c0b5c073888ab65b0dd70f4241",
+  "verification": {
+    "workflow": "MercySoul Memory Contract",
+    "run_id": 50440531373,
+    "result": "success",
+    "tested_commit": "249f29aad0da095d54259fc041e575ceee95fab5",
+    "scope": "schema and contract conformance tests only"
+  }
 }
