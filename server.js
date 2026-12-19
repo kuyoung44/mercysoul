@@ -23,6 +23,8 @@ import { KYC_PAYMENT_PROTOCOL, kycPaymentStatus, requireVerifiedKyc } from './sr
 import { deploymentDirectiveStatus, listDeploymentReports, recordDeploymentReport } from './src/deployment-directive.js';
 import { createOAuthState, exchangeOAuthCode, listSmartThingsDevices, getSmartThingsLocations, sendSmartThingsCommand, smartThingsAuthorizeUrl, smartThingsStatus } from './src/smartthings.js';
 import { supabaseStatus, persistEventBestEffort } from './src/supabase.js';
+import { revenueEngineStatus, submitRevenueLead, createApprovedQuoteOrder, initializePaystackCheckout, verifyPaystackWebhookSignature, verifyPaystackPayment } from './src/revenue-engine.js';
+import { validateOrigin } from './src/api-security.js';
 import { createGoogleOAuthUrl, completeGoogleOAuth, disconnectGoogle, googleOAuthStatus } from './src/google-oauth.js';
 import gazeRouter from './src/gaze.js';
 import { omnipresentHelpStatus, evaluateHelpSignal } from './src/omnipresent-help.js';
@@ -51,7 +53,7 @@ app.use((req, res, next) => {
   next();
 });
 app.use(requestLogging);
-app.use(express.json({ limit: '1mb' }));
+app.use(express.json({ limit: '1mb', verify: (req, _res, buffer) => { req.rawBody = Buffer.from(buffer); } }));
 app.use((req, res, next) => {
   const origin = req.get('origin');
   const configuredOrigins = Array.isArray(config.ALLOWED_ORIGINS) ? config.ALLOWED_ORIGINS : [];
@@ -309,6 +311,61 @@ app.get('/api/magnetic/status', (_req, res) => res.json(magneticStatus()));
 app.get('/api/governance/kyc-payment', (_req, res) => res.json({ ok: true, ...kycPaymentStatus() }));
 app.get('/api/magnetic/talisman', (_req, res) => res.redirect('/magnetic-talisman.svg'));
 app.post('/api/magnetic/interaction', (req, res) => { const result = trackMagneticInteraction({ type: req.body?.type, source: req.body?.source || 'social-network' }); persistEventBestEffort({ eventType: 'magnetic_interaction', requestId: req.requestId, payload: { type: req.body?.type || null, source: req.body?.source || 'social-network', result } }); res.json({ ok: true, requestId: req.requestId, ...result }); });
+// Revenue Engine v1: lead intake, founder-approved quotes, and provider-verified checkout.
+app.get('/api/revenue/status', (_req, res) => res.status(200).json({ ok: true, revenue: revenueEngineStatus() }));
+app.post('/api/revenue/leads', async (req, res) => {
+  if (!validateOrigin(req)) return res.status(403).json({ ok: false, error: 'Origin not allowed' });
+  try {
+    const result = await submitRevenueLead(req.body || {});
+    if (result.leadId) persistEventBestEffort({ eventType: 'revenue_lead_created', requestId: req.requestId, payload: { leadId: result.leadId, serviceInterest: String(req.body?.serviceInterest || '').slice(0, 80) } });
+    return res.status(201).json(result);
+  } catch (error) {
+    return res.status(error.status || 503).json({ ok: false, error: error.message || 'Unable to save enquiry', code: error.code || 'LEAD_INTAKE_FAILED', requestId: req.requestId });
+  }
+});
+app.post('/api/revenue/quotes', async (req, res) => {
+  const expected = String(config.ADMIN_API_TOKEN || '');
+  const supplied = String(req.get('authorization') || '').replace(/^Bearer\s+/i, '');
+  const authorized = Boolean(expected && supplied && expected.length === supplied.length && crypto.timingSafeEqual(Buffer.from(expected), Buffer.from(supplied)));
+  if (!authorized) return res.status(expected ? 401 : 503).json({ ok: false, error: expected ? 'Unauthorized' : 'ADMIN_API_TOKEN is not configured' });
+  try {
+    const result = await createApprovedQuoteOrder({ ...(req.body || {}), approvedBy: 'authorized-admin' });
+    persistEventBestEffort({ eventType: 'revenue_quote_approved', requestId: req.requestId, payload: { reference: result.order.reference, amountNgn: result.order.amountNgn, currency: result.order.currency } });
+    return res.status(201).json(result);
+  } catch (error) {
+    return res.status(error.status || 503).json({ ok: false, error: error.message || 'Unable to create quote', code: error.code || 'QUOTE_CREATE_FAILED', requestId: req.requestId });
+  }
+});
+app.post('/api/revenue/checkout', async (req, res) => {
+  if (!validateOrigin(req)) return res.status(403).json({ ok: false, error: 'Origin not allowed' });
+  try {
+    const result = await initializePaystackCheckout(req.body || {});
+    return res.status(200).json(result);
+  } catch (error) {
+    return res.status(error.status || 503).json({ ok: false, error: error.message || 'Unable to initialize checkout', code: error.code || 'CHECKOUT_FAILED', requestId: req.requestId });
+  }
+});
+app.post('/api/revenue/paystack/webhook', async (req, res) => {
+  const rawBody = req.rawBody;
+  const signature = req.get('x-paystack-signature') || '';
+  if (!rawBody || !verifyPaystackWebhookSignature(rawBody, signature)) return res.status(401).json({ ok: false, error: 'Invalid Paystack signature' });
+  if (req.body?.event !== 'charge.success') return res.status(200).json({ ok: true, received: true, ignored: true });
+  try {
+    const result = await verifyPaystackPayment(req.body?.data?.reference);
+    return res.status(200).json({ ok: true, received: true, payment: result });
+  } catch (error) {
+    return res.status(503).json({ ok: false, error: error.message || 'Payment verification unavailable' });
+  }
+});
+app.get('/api/revenue/paystack/return', async (req, res) => {
+  try {
+    const result = await verifyPaystackPayment(req.query?.reference);
+    return res.status(result.ok ? 200 : 202).json({ ok: result.ok, payment: result, message: result.ok ? 'Payment verified by Paystack.' : 'Payment is not yet confirmed. Please wait for verification.' });
+  } catch (error) {
+    return res.status(error.status || 503).json({ ok: false, error: error.message || 'Payment verification unavailable' });
+  }
+});
+
 app.post('/api/order/talisman', async (req, res) => { try {
   const kyc = requireVerifiedKyc({ subject: req.body?.customerId || req.body?.email, reference: req.body?.kycVerificationRef, expiresAt: req.body?.kycExpiresAt, signature: req.body?.kycSignature });
   if (!kyc.ok) { persistEventBestEffort({ eventType: 'payment_blocked_kyc', requestId: req.requestId, payload: { code: kyc.kyc.code, reason: kyc.kyc.reason } }); return res.status(kyc.status).json({ ok: false, error: 'Payment/order blocked: verified KYC is required', code: kyc.kyc.code, kyc: KYC_PAYMENT_PROTOCOL, requestId: req.requestId }); }
