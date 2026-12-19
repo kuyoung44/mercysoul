@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#09080d">
+<title>Secure Checkout · MercySoul Dominion</title>
+<style>
+:root{color-scheme:dark;--bg:#09080d;--panel:#15121d;--line:#30283c;--gold:#e2bd55;--muted:#b8afc2;--ink:#f8f4ea}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0%,#302044 0,transparent 42%),var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}.wrap{width:min(620px,100%);margin:auto;padding:24px 18px 60px}.brand{font-weight:800;letter-spacing:.04em;border-bottom:1px solid var(--line);padding:10px 0 20px}.brand span{color:var(--gold)}.panel{margin-top:40px;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}.eyebrow{color:var(--gold);font-size:.76rem;letter-spacing:.18em;font-weight:700}h1{font-size:clamp(2rem,8vw,3rem);line-height:1.1;margin:12px 0}p,.hint{color:var(--muted)}label{display:block;font-weight:650;font-size:.9rem;margin:16px 0 6px}input{width:100%;padding:13px;border:1px solid #494052;border-radius:10px;background:#0d0b12;color:var(--ink);font:inherit}button{width:100%;border:0;border-radius:999px;padding:14px;background:var(--gold);color:#17120a;font-weight:800;font:inherit;margin-top:20px;cursor:pointer}button:disabled{opacity:.6}.notice{border:1px solid #62502b;border-radius:12px;padding:12px;color:var(--muted);font-size:.88rem}.result{display:none;margin-top:16px;padding:14px;border:1px solid var(--gold);border-radius:12px;overflow-wrap:anywhere}.back{color:var(--gold)}
+</style></head>
+<body><main class="wrap"><header class="brand">MERCYSOUL <span>DOMINION</span></header>
+<section class="panel"><div class="eyebrow">SECURE QUOTE CHECKOUT</div><h1>Complete your payment securely.</h1><p>Use the quote reference supplied by MercySoul Dominion. The payable amount is retrieved from the approved server-side order, never from this page.</p>
+<div class="notice">KYC verification is required before checkout. Enter only the signed verification assertion supplied by the approved verification process. Do not upload identity documents, passwords, card details, or payment screenshots here.</div>
+<form id="checkout">
+<label for="reference">Quote reference</label><input id="reference" name="reference" maxlength="100" placeholder="MSQ-…" required>
+<label for="subject">Verified customer email</label><input id="subject" name="subject" type="email" maxlength="180" autocomplete="email" required>
+<label for="kycReference">KYC verification reference</label><input id="kycReference" name="kycReference" maxlength="256" required>
+<label for="expiresAt">Assertion expiry (ISO 8601)</label><input id="expiresAt" name="expiresAt" maxlength="64" placeholder="2026-12-31T12:00:00Z" required>
+<label for="signature">KYC signature (hex)</label><input id="signature" name="signature" maxlength="256" autocomplete="off" required>
+<button id="submit" type="submit">Continue to Paystack</button></form>
+<div class="result" id="result" role="status" aria-live="polite"></div><p class="hint">Payment is confirmed only after MercySoul verifies the transaction directly with Paystack.</p>
+<a class="back" href="/services.html">← Back to services</a></section></main>
+<script>
+const form=document.querySelector('#checkout'),result=document.querySelector('#result'),submit=document.querySelector('#submit');
+form.addEventListener('submit',async e=>{e.preventDefault();if(!form.reportValidity())return;const d=new FormData(form);submit.disabled=true;submit.textContent='Verifying and preparing checkout…';result.style.display='block';result.textContent='Checking the quote and signed verification assertion.';try{const response=await fetch('/api/revenue/checkout',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({reference:d.get('reference'),kycAssertion:{subject:d.get('subject'),reference:d.get('kycReference'),expiresAt:d.get('expiresAt'),signature:d.get('signature')}})});const body=await response.json().catch(()=>({}));if(!response.ok||(body.success!==true&&body.ok!==true)||!body.authorizationUrl)throw new Error(body.error||'Checkout could not be initialized.');result.textContent='Quote verified. Redirecting to Paystack…';window.location.assign(body.authorizationUrl);}catch(error){result.textContent=error.message||'Checkout is unavailable. Please contact MercySoul Dominion.';submit.disabled=false;submit.textContent='Continue to Paystack';}});
+</script></body></html>
