@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { submitRevenueLead, createApprovedQuoteOrder, verifyPaystackWebhookSignature, verifyPaystackPayment, initializePaystackCheckout, revenueEngineStatus } from './revenue-engine.js';
+import { signKycAssertion } from './kyc-payment-gate.js';
 
 function response(status, data) {
   return { ok: status >= 200 && status < 300, status, text: async () => JSON.stringify(data), json: async () => data };
@@ -9,7 +10,7 @@ function response(status, data) {
 
 test('revenue status reports payment readiness without exposing secrets', () => {
   const status = revenueEngineStatus({ SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'secret', PAYSTACK_SECRET_KEY: 'paystack', KYC_SIGNING_SECRET: 'kyc' });
-  assert.equal(status.livePaymentsReady, true);
+  assert.equal(status.checkoutPrerequisitesConfigured, true);
   assert.equal(JSON.stringify(status).includes('secret'), false);
 });
 
@@ -99,4 +100,24 @@ test('checkout fails closed without a valid signed KYC assertion', async () => {
     env: { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'server-only', PAYSTACK_SECRET_KEY: 'paystack-secret' },
     fetchImpl: async () => { throw new Error('Database should not be called before KYC'); }
   }), /KYC/);
+});
+
+test('checkout rejects a signed KYC assertion for a different customer', async () => {
+  const previous = process.env.KYC_SIGNING_SECRET;
+  process.env.KYC_SIGNING_SECRET = 'unit-test-kyc-secret';
+  const expiresAt = new Date(Date.now() + 60_000).toISOString();
+  const kycAssertion = { subject: 'other@example.com', reference: 'KYC-TEST-1', expiresAt };
+  kycAssertion.signature = signKycAssertion(kycAssertion, process.env.KYC_SIGNING_SECRET);
+  try {
+    await assert.rejects(() => initializePaystackCheckout({ reference: 'MSQ-TEST-4', kycAssertion }, {
+      env: { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'server-only', PAYSTACK_SECRET_KEY: 'paystack-secret' },
+      fetchImpl: async url => {
+        if (url.includes('/rest/v1/mercysoul_orders?')) return response(200, [{ id: 'o-4', reference: 'MSQ-TEST-4', customer_email: 'ada@example.com', amount_kobo: 2500000, currency: 'NGN', status: 'pending', metadata: { quote_status: 'approved' } }]);
+        throw new Error('Paystack must not be called for a KYC subject mismatch');
+      }
+    }), /does not match the quoted customer/);
+  } finally {
+    if (previous === undefined) delete process.env.KYC_SIGNING_SECRET;
+    else process.env.KYC_SIGNING_SECRET = previous;
+  }
 });
