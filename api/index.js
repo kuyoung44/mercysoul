@@ -3,6 +3,9 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { runPersonalBot, personalBotStatus } from '../src/agent/personal-bot.js';
 
+// Disable Vercel's automatic JSON parser so Express can preserve the exact raw body for Paystack webhook HMAC verification.
+export const config = { api: { bodyParser: false } };
+
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const HOMEPAGE = path.join(ROOT, 'public', 'index.html');
 let appPromise;
@@ -47,7 +50,16 @@ export default async function handler(req, res) {
       let body = req.body;
       if (!body) {
         const chunks = [];
-        for await (const chunk of req) chunks.push(chunk);
+        let totalBytes = 0;
+        for await (const chunk of req) {
+          totalBytes += chunk.length;
+          if (totalBytes > 1024 * 1024) {
+            res.statusCode = 413;
+            res.setHeader('Content-Type', 'application/json; charset=utf-8');
+            return res.end(JSON.stringify({ ok: false, error: 'Request body too large' }));
+          }
+          chunks.push(chunk);
+        }
         const raw = Buffer.concat(chunks).toString('utf8');
         body = raw ? JSON.parse(raw) : {};
       }
