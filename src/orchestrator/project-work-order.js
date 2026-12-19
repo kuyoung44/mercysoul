@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import { routeCommand } from './router.js';
+import { getAdapter } from './adapters.js';
 
 const SENSITIVE_ACTIONS = [
   { pattern: /\b(send|publish|post|message|email)\b/i, risk: 'R2', reason: 'External communication or publication' },
@@ -27,6 +28,8 @@ export function createProjectWorkOrder(command, options = {}) {
 
   const routed = routeCommand(request);
   const classification = highestRisk(request, routed.selectedTools);
+  const selectedTools = routed.selectedTools.map(({ id, provider, capabilities, risk }) => ({ id, provider, capabilities, risk, adapterInstalled: Boolean(getAdapter(id)) }));
+  const missingAdapters = selectedTools.filter((tool) => !tool.adapterInstalled);
   const requiresApproval = classification.risk >= 'R2' || routed.requiresApproval;
   const now = new Date().toISOString();
 
@@ -45,8 +48,10 @@ export function createProjectWorkOrder(command, options = {}) {
       { criterion: 'Applicable functional and quality checks pass', status: 'pending' },
       { criterion: 'Final status and evidence are reported accurately', status: 'pending' },
     ],
-    selected_tools: routed.selectedTools.map(({ id, provider, capabilities, risk }) => ({ id, provider, capabilities, risk })),
-    dependencies: routed.selectedTools.length ? [] : [{ name: 'Required execution adapter', status: 'missing', details: 'No provider matched automatically; manual capability discovery is required.' }],
+    selected_tools: selectedTools,
+    dependencies: missingAdapters.length
+      ? missingAdapters.map((tool) => ({ name: `${tool.provider} execution adapter`, status: 'missing', details: `The ${tool.id} provider is registered for routing, but no execution adapter is installed.` }))
+      : selectedTools.length ? [] : [{ name: 'Required execution adapter', status: 'missing', details: 'No provider matched automatically; manual capability discovery is required.' }],
     approval: { required: requiresApproval || routed.requiresApproval, granted: false, scope: null },
     execution: { started: false, performed: false, reason: requiresApproval ? 'Approval is required before provider execution.' : 'Work order created; this endpoint plans but does not execute provider actions.' },
   };
