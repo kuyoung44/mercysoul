@@ -2,7 +2,7 @@
 
 **Contract release:** 1.0.0  
 **Record identifier:** `schema_version: "1.0"`  
-**Status:** Frozen baseline candidate on `docs/freeze-memory-contract-v1`  
+**Status:** Frozen baseline on `develop` (release 1.0.0).  
 **Owner:** MercySoul Dominion
 
 ## Purpose
