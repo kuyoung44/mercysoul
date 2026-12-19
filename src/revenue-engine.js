@@ -51,7 +51,8 @@ export function revenueEngineStatus(env = process.env) {
     databaseConfigured: db.configured,
     paystackConfigured: Boolean(clean(env.PAYSTACK_SECRET_KEY, 300)),
     kycConfigured: Boolean(clean(env.KYC_SIGNING_SECRET, 300)),
-    checkoutPrerequisitesConfigured: db.configured && Boolean(clean(env.PAYSTACK_SECRET_KEY, 300)) && Boolean(clean(env.KYC_SIGNING_SECRET, 300)),
+    paymentIdentityMode: clean(env.PAYMENT_IDENTITY_MODE, 40) || 'kyc',
+    checkoutPrerequisitesConfigured: db.configured && Boolean(clean(env.PAYSTACK_SECRET_KEY, 300)) && (clean(env.PAYMENT_IDENTITY_MODE, 40) === 'quote_email' || Boolean(clean(env.KYC_SIGNING_SECRET, 300))),
     publicLeadIntakeReady: db.configured
   };
 }
@@ -123,7 +124,10 @@ export function verifyPaystackWebhookSignature(rawBody, signature, secret = proc
 export async function initializePaystackCheckout(input = {}, options = {}) {
   const env = options.env || process.env;
   const fetchImpl = options.fetchImpl || fetch;
-  const kyc = verifyKycAssertion(input.kycAssertion || {});
+  const identityMode = clean(env.PAYMENT_IDENTITY_MODE, 40) || 'kyc';
+  const kyc = identityMode === 'quote_email'
+    ? { verified: true, subject: null, mode: 'quote_email' }
+    : verifyKycAssertion(input.kycAssertion || {});
   if (!kyc.verified) throw Object.assign(new Error(kyc.reason), { status: 403, code: kyc.code });
   const secret = clean(env.PAYSTACK_SECRET_KEY, 300);
   if (!secret) throw Object.assign(new Error('Paystack is not configured.'), { status: 503, code: 'PAYSTACK_NOT_CONFIGURED' });
@@ -132,7 +136,7 @@ export async function initializePaystackCheckout(input = {}, options = {}) {
   const rows = await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&select=id,reference,customer_name,customer_email,amount_ngn,amount_kobo,currency,status,metadata`);
   const order = Array.isArray(rows) ? rows[0] : null;
   if (!order) throw Object.assign(new Error('Quote not found.'), { status: 404 });
-  if (String(kyc.subject || '').toLowerCase() !== String(order.customer_email || '').toLowerCase()) throw Object.assign(new Error('KYC assertion does not match the quoted customer.'), { status: 403, code: 'KYC_SUBJECT_MISMATCH' });
+  if (identityMode !== 'quote_email' && String(kyc.subject || '').toLowerCase() !== String(order.customer_email || '').toLowerCase()) throw Object.assign(new Error('KYC assertion does not match the quoted customer.'), { status: 403, code: 'KYC_SUBJECT_MISMATCH' });
   if (order.status !== 'pending' || order.metadata?.quote_status !== 'approved') throw Object.assign(new Error('This quote is not payable.'), { status: 409 });
   const callback = clean(env.PAYSTACK_CALLBACK_URL, 500) || 'https://mercysoul.vercel.app/payment-return.html';
   const response = await fetchImpl('https://api.paystack.co/transaction/initialize', {
