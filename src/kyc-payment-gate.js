@@ -20,7 +20,7 @@ export function verifyKycAssertion({ subject, reference, expiresAt, signature } 
   if (!Number.isFinite(expiry) || expiry <= Date.now()) return { verified: false, code: 'KYC_EXPIRED', reason: 'KYC verification has expired' };
   const expected = signKycAssertion({ subject: s, reference: r, expiresAt: e }, secret);
   if (!timingSafeEqualHex(sig, expected)) return { verified: false, code: 'KYC_INVALID', reason: 'KYC verification signature is invalid' };
-  return { verified: true, reference: r, expiresAt: e };
+  return { verified: true, subject: s, reference: r, expiresAt: e };
 }
 export function requireVerifiedKyc(input) { const result = verifyKycAssertion(input); return result.verified ? { ok: true, kyc: result } : { ok: false, status: 403, kyc: result }; }
 export function kycPaymentStatus() { return { ...KYC_PAYMENT_PROTOCOL, configured: Boolean(String(process.env.KYC_SIGNING_SECRET || '').trim()), paymentRule: 'KYC verification is required before payment authorization' }; }
