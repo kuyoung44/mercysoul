@@ -68,9 +68,9 @@ test('Paystack confirmation requires exact amount, currency, customer and succes
     env: { SUPABASE_URL: 'https://db.example', SUPABASE_SERVICE_ROLE_KEY: 'server-only', PAYSTACK_SECRET_KEY: 'paystack-secret' },
     fetchImpl: async (url, options = {}) => {
       calls.push({ url, options });
+      if (options.method === 'PATCH') return response(200, [{ status: 'paid' }]);
       if (url.includes('/rest/v1/mercysoul_orders?')) return response(200, [{ id: 'o-1', reference: 'MSQ-TEST-1', customer_email: 'ada@example.com', amount_kobo: 2500000, currency: 'NGN', status: 'pending', metadata: { quote_status: 'approved' } }]);
       if (url.includes('/transaction/verify/')) return response(200, { status: true, data: { status: 'success', amount: 2500000, currency: 'NGN', customer: { email: 'ada@example.com' }, id: 7788 } });
-      if (options.method === 'PATCH') return response(200, [{ status: 'paid' }]);
       throw new Error('Unexpected request');
     }
   });
