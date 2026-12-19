@@ -1,0 +1,32 @@
+name: MercySoul Memory Contract
+
+on:
+  pull_request:
+    branches: [develop]
+    paths:
+      - "schemas/memory/**"
+      - "docs/protocol/**"
+      - "src/contracts/memory-v1.test.js"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: memory-contract-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout pull request
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate frozen memory contract
+        run: node --test src/contracts/memory-v1.test.js
