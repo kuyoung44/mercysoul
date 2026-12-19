@@ -274,7 +274,7 @@ export function createPaystackCommerceRouter() {
           !Number.isSafeInteger(amountNgn) || amountNgn < 100 || amountNgn > 20_000_000) {
         return res.status(400).json({ ok: false, error: 'Provide a valid service, customer name/email, and agreed whole-naira quote (minimum ₦100).' });
       }
-      const reference = 'MSQ-' + Date.now() + '-' + crypto.randomBytes(6).toString('hex').toUpperCase();
+      const reference = 'MSQ-' + Date.now() + '-' + crypto.randomBytes(24).toString('hex').toUpperCase();
       const rows = await supabaseRequest(ORDERS_TABLE, {
         method: 'POST',
         prefer: 'return=representation',
