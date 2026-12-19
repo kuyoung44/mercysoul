@@ -1,0 +1,15 @@
+{
+  "id": "/workspace",
+  "name": "MercySoul Dominion LEGACY_44 Workspace",
+  "short_name": "LEGACY_44",
+  "description": "MercySoul Dominion secure workspace and browser launcher",
+  "start_url": "/workspace",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#090a0f",
+  "theme_color": "#090a0f",
+  "orientation": "any",
+  "icons": [
+    {"src": "/legacy44-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any"}
+  ]
+}
