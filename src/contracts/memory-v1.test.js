@@ -66,6 +66,9 @@ test("freeze manifest pins the canonical schema Git blob", () => {
   const gitBlob = createHash("sha1").update(`blob ${Buffer.byteLength(schemaText)}\0`).update(schemaText).digest("hex");
   assert.equal(manifest.contract_release, "1.0.0");
   assert.equal(manifest.record_schema_version, "1.0");
+  assert.equal(manifest.status, "frozen");
+  assert.match(manifest.freeze_commit_sha, /^[0-9a-f]{40}$/);
+  assert.equal(manifest.provider_connection_gate, "closed_pending_runtime_security_and_provider_privacy_tests");
   assert.equal(manifest.canonical_schema.git_blob_sha1, gitBlob);
   assert.equal(schema.properties.schema_version.const, "1.0");
 });
