@@ -119,3 +119,18 @@ This standard does not modify the underlying AI model, guarantee instant complet
 7. Publish a capability matrix distinguishing implemented, tested, connected, and production-verified features.
 
 This document is a specification, not proof that those runtime steps are already implemented.
+
+## Implementation status — first runtime slice
+
+The first runtime slice is now implemented in the orchestrator:
+- `POST /api/orchestrator/project-work-order` creates a structured work order from a command. It is an authenticated planning endpoint and does not execute provider actions.
+- The planner classifies risk and marks approval requirements before execution.
+- The tool registry distinguishes registered provider names from adapters that are actually installed.
+- Missing adapters are surfaced as explicit dependencies instead of being described as available execution capability.
+- A focused GitHub Actions workflow tests the work-order planner on pull requests targeting `develop`.
+
+Current adapter inventory in `src/orchestrator/adapters.js` is limited to GitHub, Supabase, Render, and Vercel. The other provider names in the routing registry are not yet execution adapters. Adapter installation also does not prove that credentials are configured or that a provider call will succeed.
+
+The work-order planner currently returns a response object; it does not yet persist the work order as a durable record or resume a multi-step project. The existing Command Center task persistence is a separate mechanism and must be integrated deliberately before claiming end-to-end resumability.
+
+This slice is a staging implementation and remains subject to CI and review. It does not change production or `main`.
