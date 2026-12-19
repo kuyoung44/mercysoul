@@ -166,6 +166,13 @@ export async function verifyPaystackPayment(referenceInput, options = {}) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.status !== true || !payload.data) throw Object.assign(new Error('Paystack transaction verification is unavailable.'), { status: 502, code: 'PAYSTACK_VERIFICATION_FAILED' });
   const transaction = payload.data;
+  if (['failed', 'abandoned'].includes(transaction.status)) {
+    await rest(env, fetchImpl, ORDERS_TABLE, `reference=eq.${encodeURIComponent(reference)}&status=eq.pending`, {
+      method: 'PATCH', prefer: 'return=minimal',
+      body: { status: 'failed', paystack_transaction_id: String(transaction.id || ''), metadata: { ...order.metadata, payment_failed_at: new Date().toISOString(), payment_provider: 'paystack' } }
+    });
+    return { ok: false, status: 'failed', reference };
+  }
   const exactMatch = transaction.status === 'success'
     && Number(transaction.amount) === Number(order.amount_kobo)
     && transaction.currency === order.currency
