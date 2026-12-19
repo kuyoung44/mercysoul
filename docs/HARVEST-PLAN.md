@@ -30,9 +30,17 @@ These are proposed moderated starting prices, rounded for clear international pr
 - Do not begin chargeable work until the customer approves the written scope and quote.
 - Treat these prices as proposed starting points; review after real enquiries, delivery costs, customer feedback, and sustainable margins are measured.
 
-## Payment policy — cryptocurrency only
+## Payment policy — authorized bank transfer, cryptocurrency, and configured provider checkout
 
-**Accepted payment method: cryptocurrency only.** Do not advertise or accept bank transfers, cards, or fiat payment methods under this policy. Before a customer pays, issue a written invoice specifying the accepted asset, exact network, amount, and verified recipient address. Never invent or reuse an unverified wallet address. Confirm invoice authenticity through the official MercySoul contact route; crypto transfers may be irreversible. Mark an order paid only after independent transaction verification and required confirmations. This policy does not by itself configure a wallet, payment processor, webhook, or automatic payment verification.
+MercySoul may offer **bank transfer and cryptocurrency** as payment rails when the receiving destination has been explicitly approved by the founder, independently verified, and published through an authorized customer channel. A configured payment provider such as Paystack may be used only for the specific methods enabled and tested in that provider account. Do not imply that a payment method is live merely because it appears in source code or a draft checkout page.
+
+- **Bank transfer:** issue a unique order reference and provide only the founder-approved, verified receiving account through the authorized invoice or checkout flow. Reconcile the transfer against the receiving account or provider records before marking the order paid.
+- **Cryptocurrency:** specify the exact asset, network, amount, destination address, and required confirmation threshold on each invoice. Verify the transaction independently on the correct network. Never invent, infer, or reuse an unverified wallet address.
+- **Provider checkout:** use only configured credentials held server-side. Verify provider callbacks and independently retrieve the transaction from the provider API; match the exact order reference, amount, currency, customer identity fields required by the order, and successful provider status.
+- **Evidence and status:** customer screenshots, emails, browser redirects, and customer claims are not settlement proof. Maintain an auditable verification record and distinguish pending, under review, confirmed, failed, expired, and refunded states.
+- **No premature activation:** do not publish account or wallet destinations, enable live credentials, or accept a payment rail until the receiving route, account ownership, compliance requirements, and end-to-end verification have been checked and approved.
+
+This policy does not itself configure a bank account, wallet, payment processor, webhook, or automatic payment verification.
 
 ## Customer-to-delivery workflow
 
@@ -41,7 +49,7 @@ These are proposed moderated starting prices, rounded for clear international pr
 3. **Qualify:** Confirm requirements, feasibility, timeline, and total price.
 4. **Quote:** Record the agreed scope, exclusions, delivery date, and revision policy.
 5. **Approve:** Obtain customer approval of the quote before starting chargeable work.
-6. **Pay:** Use an authorized payment provider and verify payment server-side. Never trust a screenshot or browser-only status.
+6. **Pay:** Use an authorized payment rail and verify settlement independently. Never trust a screenshot or browser-only status.
 7. **Build:** Deliver the agreed work with least-privilege access and protected credentials.
 8. **Test:** Check the output against written acceptance criteria on mobile and desktop where relevant.
 9. **Deliver:** Share the verified deliverable, usage notes, and support route.
