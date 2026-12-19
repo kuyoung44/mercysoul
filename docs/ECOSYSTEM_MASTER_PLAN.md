@@ -120,7 +120,7 @@ Report a feature as **designed**, **implemented**, **tested**, **preview deploye
 
 ## 8. Initial system-of-record decisions
 
-- Canonical source repository: kuyong44/mercysoul (subject to founder confirmation as the sole canonical repository).
+- Canonical source repository: kuyoung44/mercysoul (subject to founder confirmation as the sole canonical repository).
 - Default branch observed: main.
 - Vercel team observed: mercy-soul (Hobby plan at inspection).
 - Existing Vercel project observed: mercysoul, linked to the canonical repository.
