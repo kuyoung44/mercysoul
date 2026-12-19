@@ -1,0 +1,24 @@
+{
+  "contract_id": "MSD-MEM-001",
+  "contract_release": "1.0.0",
+  "record_schema_version": "1.0",
+  "status": "freeze-candidate",
+  "frozen_at": null,
+  "baseline_branch": "develop",
+  "candidate_branch": "docs/freeze-memory-contract-v1",
+  "canonical_schema": {
+    "path": "schemas/memory/v1/memory.schema.json",
+    "git_blob_sha1": "07a550d83e7a50be3835d50a33eb22b3d42e7fe4",
+    "integrity_algorithm": "git-blob-sha1"
+  },
+  "compatibility_policy": "docs/protocol/MEMORY-COMPATIBILITY.md",
+  "versioning_policy": "docs/protocol/MEMORY-VERSIONING.md",
+  "provider_connection_gate": "closed_until_contract_and_security_tests_pass",
+  "change_control": [
+    "Never overwrite a released schema file.",
+    "Patch releases must not change accepted record shape or meaning.",
+    "Minor releases must preserve old records and old consumer behaviour.",
+    "Breaking changes require a new major schema path and migration plan.",
+    "Every release requires compatibility tests, security review, and human approval."
+  ]
+}

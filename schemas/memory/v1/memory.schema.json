@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://mercysoul.vercel.app/schemas/memory/v1/memory.schema.json",
+  "title": "MercySoul Memory Record v1.0",
+  "description": "Frozen provider-independent memory record contract. See docs/protocol/MEMORY-COMPATIBILITY.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "memory_id",
+    "owner_id",
+    "category",
+    "key",
+    "content",
+    "source",
+    "verification",
+    "access",
+    "lifecycle"
+  ],
+  "properties": {
+    "schema_version": { "const": "1.0" },
+    "memory_id": { "type": "string", "format": "uuid" },
+    "owner_id": { "type": "string", "format": "uuid" },
+    "workspace_id": { "type": ["string", "null"], "format": "uuid" },
+    "category": {
+      "enum": [
+        "identity",
+        "preferences",
+        "constitution",
+        "projects",
+        "technical",
+        "decisions",
+        "relationships",
+        "opportunities",
+        "knowledge",
+        "session_context"
+      ]
+    },
+    "key": { "type": "string", "minLength": 1, "maxLength": 160 },
+    "content": { "type": "object" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "enum": [
+            "founder_approved",
+            "conversation",
+            "system_generated",
+            "external_source",
+            "imported"
+          ]
+        },
+        "reference": { "type": ["string", "null"] }
+      }
+    },
+    "verification": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status"],
+      "properties": {
+        "status": {
+          "enum": ["verified", "unverified", "disputed", "superseded"]
+        },
+        "verified_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "access": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["classification", "allowed_consumers"],
+      "properties": {
+        "classification": {
+          "enum": ["public", "internal", "confidential", "restricted"]
+        },
+        "allowed_consumers": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "uniqueItems": true
+        }
+      }
+    },
+    "lifecycle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["status", "created_at", "updated_at"],
+      "properties": {
+        "status": { "enum": ["active", "archived", "deleted"] },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" },
+        "expires_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    }
+  }
+}
