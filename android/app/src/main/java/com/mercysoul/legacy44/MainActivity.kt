@@ -2,9 +2,7 @@ package com.mercysoul.legacy44
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
-import android.webkit.SafeBrowsingResponse
 import android.webkit.SslErrorHandler
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
@@ -17,10 +15,11 @@ class MainActivity : Activity() {
 
     private val trustedHosts = setOf(
         "mercysoul.vercel.app",
-        "mercysoul-staging-git-develop-mercy-soul.vercel.app"
+        "mercysoul-mercy-soul.vercel.app",
+        "mercysoul-git-develop-mercy-soul.vercel.app"
     )
     private val startUrl =
-        "https://mercysoul-staging-git-develop-mercy-soul.vercel.app/workspace"
+        "https://mercysoul-git-develop-mercy-soul.vercel.app/workspace"
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
