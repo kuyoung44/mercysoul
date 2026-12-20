@@ -115,3 +115,8 @@ Expected:
 ```
 
 This command language is a convenience layer over MercySoul's existing execution-control plane. The engine's explicit authorization and verification lifecycle remains authoritative.
+
+
+## Parser coverage note
+
+Backend command parsing in v1 currently recognizes the five primary aliases: `44ms16`, `MERCY, CARRY THIS.`, `SOULSOFT`, `FULLDOMINION`, and `JUSTDOIT`. The additional shortcuts in this codex are established command conventions for the assistant experience; they are not all wired to dedicated backend workflows yet. Each can be implemented incrementally with its own tests and approval boundaries.
