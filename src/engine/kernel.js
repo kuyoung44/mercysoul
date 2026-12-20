@@ -3,6 +3,7 @@ import { persistEventBestEffort } from '../supabase.js';
 import { routeCommand } from '../orchestrator/router.js';
 import { createCommandTask } from '../agent/command-center.js';
 import { executeOrchestrationTask } from '../orchestrator/executor.js';
+import { interpretDominionCommand } from '../command-language.js';
 import { engineCanExecute, shutdownGate } from './shutdown-gate.js';
 
 export const ENGINE_LIFECYCLE = Object.freeze([
@@ -20,6 +21,7 @@ export function engineStatus() {
     version: '1.0.0',
     mode: 'execution-control-plane',
     lifecycle: ENGINE_LIFECYCLE,
+    commandLanguage: { name: 'MercySoul Dominion Command Language', version: '1.0.0', enabled: true },
     aiIsComponent: true,
     authorityExpansion: false,
     durableAudit: true,
@@ -50,19 +52,33 @@ export async function runEngine(command, options = {}) {
     };
   }
 
-  const plan = routeCommand(text);
+  const commandInterpretation = interpretDominionCommand(text);
+  const plan = routeCommand(commandInterpretation.routingText);
+  plan.originalCommand = text;
+  plan.commandAliases = [...commandInterpretation.recognized];
+  plan.commandMode = commandInterpretation.mode;
   const requestedWrite = options.execute === true;
 
   await persistEventBestEffort({
     eventType: 'engine_lifecycle',
     requestId: executionId,
-    payload: { phase: 'STOP', command: text },
+    payload: {
+      phase: 'STOP',
+      command: text,
+      commandAliases: commandInterpretation.recognized,
+      commandMode: commandInterpretation.mode,
+    },
   });
 
   await persistEventBestEffort({
     eventType: 'engine_lifecycle',
     requestId: executionId,
-    payload: { phase: 'VERIFY', selectedTools: plan.selectedTools.map(t => t.id), requiresApproval: plan.requiresApproval },
+    payload: {
+      phase: 'VERIFY',
+      selectedTools: plan.selectedTools.map(t => t.id),
+      requiresApproval: plan.requiresApproval,
+      commandAliases: commandInterpretation.recognized,
+    },
   });
 
   if (plan.requiresApproval && !requestedWrite) {
@@ -72,6 +88,7 @@ export async function runEngine(command, options = {}) {
       executionId,
       lifecycle: ENGINE_LIFECYCLE,
       plan,
+      commandInterpretation,
     };
   }
 
@@ -82,6 +99,7 @@ export async function runEngine(command, options = {}) {
       executionId,
       lifecycle: ENGINE_LIFECYCLE,
       plan,
+      commandInterpretation,
     };
   }
 
@@ -91,7 +109,7 @@ export async function runEngine(command, options = {}) {
     payload: { phase: 'AUTHORIZE', authorized: true },
   });
 
-  const accepted = await createCommandTask(text, {
+  const accepted = await createCommandTask(commandInterpretation.routingText, {
     agents: options.agents,
     priority: options.priority,
   });
@@ -136,6 +154,7 @@ export async function runEngine(command, options = {}) {
     executionId,
     lifecycle: ENGINE_LIFECYCLE,
     plan,
+    commandInterpretation,
     ...result,
     verified,
   };
