@@ -50,7 +50,12 @@ The security-hardening branch and draft PR #7 add URL-fetch protections, bounded
 
 **Auto-fix contract warning:** the public UI currently presents an auto-fix action based on the inspection response, but the hardened `api/fix.js` requires an administrator bearer token and remains disabled by default. The public browser code does not send that token. The public UI must therefore present auto-fix as unavailable/manual-review until a separately authenticated owner-only workflow is designed. Never put an admin token in browser code.
 
-**Domain warning:** the BrainBox repository metadata lists its Vercel project alias as `mercy-soul-brain-box.vercel.app`, while its canonical and Open Graph tags point to `mercysoul.vercel.app`. Confirm the intended domain ownership and Vercel project assignment before changing canonical URLs or aliases.
+**Verified Vercel domain assignments (read-only):**
+- Vercel project `mercysoul` is attached to `mercysoul-opal.vercel.app`.
+- Vercel project `mercy-soul-brain-box` is attached to `mercysoul.vercel.app` and `mercy-soul-brain-box.vercel.app`.
+- Vercel project `mercy-vision` is attached to `mercy-vision.vercel.app`.
+
+The main `mercysoul` repository currently declares `mercysoul.vercel.app` as its canonical URL even though that domain is assigned to the BrainBox project. The BrainBox canonical URL matches its assigned domain. The main-site canonical/domain decision is tracked in [issue #167](https://github.com/kuyoung44/mercysoul/issues/167). Do not change domain assignments, canonical URLs, redirects, or DNS until the owner confirms which project should own the primary public identity.
 
 ## 4. Brand contract
 
