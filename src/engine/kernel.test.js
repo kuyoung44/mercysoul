@@ -9,3 +9,11 @@ test('MercySoul Engine is an execution control plane, not an AI identity', () =>
   assert.deepEqual(status.lifecycle, ENGINE_LIFECYCLE);
   assert.equal(status.executionRequiresExplicitAuthorization, true);
 });
+
+test('engine reports actual durable audit configuration instead of assuming it', () => {
+  const status = engineStatus();
+  assert.equal(typeof status.durableAudit, 'boolean');
+  assert.equal(status.durableAudit, status.auditPersistence.configured);
+  assert.equal(status.auditPersistence.healthy, status.auditPersistence.configured || !status.auditPersistence.required);
+  assert.equal(status.auditPersistence.provider, 'supabase');
+});

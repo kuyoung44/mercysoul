@@ -1,31 +1,32 @@
 const SUPABASE_URL = String(process.env.SUPABASE_URL || '').replace(/\/$/, '');
+const SUPABASE_SECRET_KEY = process.env.SUPABASE_SECRET_KEY || '';
 const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+const SUPABASE_API_KEY = SUPABASE_SECRET_KEY || SUPABASE_SERVICE_ROLE_KEY;
+const SUPABASE_API_KEY_KIND = SUPABASE_SECRET_KEY.startsWith('sb_secret_') ? 'secret' : (SUPABASE_API_KEY ? 'legacy-service-role' : 'missing');
 const REQUIRE_DURABLE_PERSISTENCE = String(process.env.REQUIRE_DURABLE_PERSISTENCE || 'false').toLowerCase() === 'true';
 const EVENTS_TABLE = process.env.SUPABASE_EVENTS_TABLE || 'mercysoul_events';
 const AI_FRAUD_TABLE = process.env.SUPABASE_AI_FRAUD_TABLE || 'mercysoul_ai_fraud_reviews';
 
 export function supabaseStatus() {
-  const configured = Boolean(SUPABASE_URL && SUPABASE_SERVICE_ROLE_KEY);
+  const configured = Boolean(SUPABASE_URL && SUPABASE_API_KEY);
   return {
     provider: 'supabase',
     configured,
+    keyType: SUPABASE_API_KEY_KIND,
     durablePersistenceRequired: REQUIRE_DURABLE_PERSISTENCE,
     eventsTable: EVENTS_TABLE,
     healthy: configured || !REQUIRE_DURABLE_PERSISTENCE
   };
 }
 
+import { buildSupabaseHeaders } from './supabase-headers.js';
+
 function headers(prefer = 'return=minimal') {
-  return {
-    apikey: SUPABASE_SERVICE_ROLE_KEY,
-    Authorization: `Bearer ${SUPABASE_SERVICE_ROLE_KEY}`,
-    'Content-Type': 'application/json',
-    Prefer: prefer
-  };
+  return buildSupabaseHeaders(SUPABASE_API_KEY, prefer);
 }
 
 export async function persistAiFraudReview(review) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reason: 'not-configured' };
   }
@@ -53,7 +54,7 @@ export async function persistAiFraudReview(review) {
 }
 
 export async function updateAiFraudDecision(reviewId, decision) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reason: 'not-configured' };
   }
@@ -67,7 +68,7 @@ export async function updateAiFraudDecision(reviewId, decision) {
 }
 
 export async function loadAiFraudState() {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reviews: [] };
   }
@@ -81,7 +82,7 @@ export async function loadAiFraudState() {
 }
 
 export async function persistEvent(event) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reason: 'not-configured' };
   }
@@ -115,7 +116,7 @@ export function persistEventBestEffort(event) {
 const CONTENT_SUSPENSION_TABLE = process.env.SUPABASE_CONTENT_SUSPENSION_TABLE || 'mercysoul_content_suspensions';
 
 export async function persistContentSuspension(review) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reason: 'not-configured' };
   }
@@ -143,7 +144,7 @@ export async function persistContentSuspension(review) {
 }
 
 export async function updateContentSuspension(reviewId, decision) {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reason: 'not-configured' };
   }
@@ -157,7 +158,7 @@ export async function updateContentSuspension(reviewId, decision) {
 }
 
 export async function loadContentSuspensionState() {
-  if (!SUPABASE_URL || !SUPABASE_SERVICE_ROLE_KEY) {
+  if (!SUPABASE_URL || !SUPABASE_API_KEY) {
     if (REQUIRE_DURABLE_PERSISTENCE) throw new Error('Supabase durable persistence is required but not configured');
     return { persisted: false, reviews: [] };
   }

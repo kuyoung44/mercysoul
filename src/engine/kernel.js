@@ -1,8 +1,9 @@
 import crypto from 'node:crypto';
-import { persistEventBestEffort } from '../supabase.js';
+import { persistEvent, supabaseStatus } from '../supabase.js';
 import { routeCommand } from '../orchestrator/router.js';
 import { createCommandTask } from '../agent/command-center.js';
 import { executeOrchestrationTask } from '../orchestrator/executor.js';
+import { interpretDominionCommand } from '../command-language.js';
 import { engineCanExecute, shutdownGate } from './shutdown-gate.js';
 
 export const ENGINE_LIFECYCLE = Object.freeze([
@@ -14,15 +15,40 @@ export const ENGINE_LIFECYCLE = Object.freeze([
   'AUDIT',
 ]);
 
+async function recordLifecycleEvent(event) {
+  const persistence = supabaseStatus();
+
+  try {
+    const result = await persistEvent(event);
+    if (persistence.durablePersistenceRequired && !result.persisted) {
+      throw new Error('Required durable audit persistence did not confirm the event');
+    }
+    return result;
+  } catch (error) {
+    if (persistence.durablePersistenceRequired) throw error;
+    console.error('[MercySoul Engine] audit event was not durably persisted:', error.message);
+    return { persisted: false, error: error.message };
+  }
+}
+
 export function engineStatus() {
+  const persistence = supabaseStatus();
   return {
     name: 'MercySoul Engine',
     version: '1.0.0',
     mode: 'execution-control-plane',
     lifecycle: ENGINE_LIFECYCLE,
+    commandLanguage: { name: 'MercySoul Dominion Command Language', version: '1.0.0', enabled: true },
     aiIsComponent: true,
     authorityExpansion: false,
-    durableAudit: true,
+    durableAudit: persistence.configured,
+    auditPersistence: {
+      provider: persistence.provider,
+      configured: persistence.configured,
+      required: persistence.durablePersistenceRequired,
+      healthy: persistence.healthy,
+      eventsTable: persistence.eventsTable,
+    },
     executionRequiresExplicitAuthorization: true,
     shutdown: shutdownGate(),
   };
@@ -36,7 +62,7 @@ export async function runEngine(command, options = {}) {
   const shutdown = shutdownGate();
 
   if (!engineCanExecute()) {
-    await persistEventBestEffort({
+    await recordLifecycleEvent({
       eventType: 'engine_shutdown',
       requestId: executionId,
       payload: { phase: 'DISABLED', reason: shutdown.reason, shutdownUntil: shutdown.shutdownUntil },
@@ -50,19 +76,33 @@ export async function runEngine(command, options = {}) {
     };
   }
 
-  const plan = routeCommand(text);
+  const commandInterpretation = interpretDominionCommand(text);
+  const plan = routeCommand(commandInterpretation.routingText);
+  plan.originalCommand = text;
+  plan.commandAliases = [...commandInterpretation.recognized];
+  plan.commandMode = commandInterpretation.mode;
   const requestedWrite = options.execute === true;
 
-  await persistEventBestEffort({
+  await recordLifecycleEvent({
     eventType: 'engine_lifecycle',
     requestId: executionId,
-    payload: { phase: 'STOP', command: text },
+    payload: {
+      phase: 'STOP',
+      command: text,
+      commandAliases: commandInterpretation.recognized,
+      commandMode: commandInterpretation.mode,
+    },
   });
 
-  await persistEventBestEffort({
+  await recordLifecycleEvent({
     eventType: 'engine_lifecycle',
     requestId: executionId,
-    payload: { phase: 'VERIFY', selectedTools: plan.selectedTools.map(t => t.id), requiresApproval: plan.requiresApproval },
+    payload: {
+      phase: 'VERIFY',
+      selectedTools: plan.selectedTools.map(t => t.id),
+      requiresApproval: plan.requiresApproval,
+      commandAliases: commandInterpretation.recognized,
+    },
   });
 
   if (plan.requiresApproval && !requestedWrite) {
@@ -72,6 +112,7 @@ export async function runEngine(command, options = {}) {
       executionId,
       lifecycle: ENGINE_LIFECYCLE,
       plan,
+      commandInterpretation,
     };
   }
 
@@ -82,21 +123,22 @@ export async function runEngine(command, options = {}) {
       executionId,
       lifecycle: ENGINE_LIFECYCLE,
       plan,
+      commandInterpretation,
     };
   }
 
-  await persistEventBestEffort({
+  await recordLifecycleEvent({
     eventType: 'engine_lifecycle',
     requestId: executionId,
     payload: { phase: 'AUTHORIZE', authorized: true },
   });
 
-  const accepted = await createCommandTask(text, {
+  const accepted = await createCommandTask(commandInterpretation.routingText, {
     agents: options.agents,
     priority: options.priority,
   });
 
-  await persistEventBestEffort({
+  await recordLifecycleEvent({
     eventType: 'engine_lifecycle',
     requestId: executionId,
     payload: { phase: 'EXECUTE', taskId: accepted.task.id },
@@ -109,7 +151,7 @@ export async function runEngine(command, options = {}) {
 
   const verified = result.halted !== true && result.results.every(item => item.ok);
 
-  await persistEventBestEffort({
+  await recordLifecycleEvent({
     eventType: 'engine_lifecycle',
     requestId: executionId,
     payload: {
@@ -124,7 +166,7 @@ export async function runEngine(command, options = {}) {
     },
   });
 
-  await persistEventBestEffort({
+  await recordLifecycleEvent({
     eventType: 'engine_lifecycle',
     requestId: executionId,
     payload: { phase: 'AUDIT', verified, taskId: accepted.task.id },
@@ -136,6 +178,7 @@ export async function runEngine(command, options = {}) {
     executionId,
     lifecycle: ENGINE_LIFECYCLE,
     plan,
+    commandInterpretation,
     ...result,
     verified,
   };
