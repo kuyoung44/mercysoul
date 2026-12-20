@@ -29,6 +29,7 @@ The [Sovereignty 01 Independent Mode Charter](docs/SOVEREIGNTY_01_INDEPENDENT_MO
 - [Vision Brain Public Demo Specification](docs/VISION_BRAIN_PUBLIC_DEMO.md) — scope and verification criteria for a mobile-first demo.
 - [90-Day Public Project Roadmap](docs/PROJECT_ROADMAP_90_DAY.md) — staged milestones and evidence-based exit criteria.
 - [Vision Brain Architecture](docs/VISION_BRAIN_ARCHITECTURE.md) — source-linked request flow, governance boundaries, and verification gaps.
+- [Frontend–Backend Alignment Map](docs/FRONTEND_BACKEND_ALIGNMENT.md) — repository boundaries, API contracts, deployment routing, and release checks.
 - [GitHub Organization Profile](docs/GITHUB_ORGANIZATION_PROFILE.md) — published public profile and positioning for the MercySoul Dominion organization.
 - [Interactive Vision Brain Demo](public/vision-brain-demo.html) — transparent, response-only browser simulation for visitors and reviewers.
 - [Vision Brain Demo Guide](docs/VISION_BRAIN_DEMO_GUIDE.md) — demo mode, evidence boundaries, and verification checklist.
