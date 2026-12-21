@@ -1,0 +1,36 @@
+name: Command Bridge validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'src/command-bridge/**'
+      - 'docs/COMMAND-BRIDGE.md'
+      - '.github/workflows/command-bridge.yml'
+      - 'agent-bootstrap.js'
+      - 'public/command-center.html'
+  push:
+    branches: [main]
+    paths:
+      - 'src/command-bridge/**'
+      - 'docs/COMMAND-BRIDGE.md'
+      - '.github/workflows/command-bridge.yml'
+      - 'agent-bootstrap.js'
+      - 'public/command-center.html'
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Validate Command Bridge tests and existing repository checks
+        run: npm run check
