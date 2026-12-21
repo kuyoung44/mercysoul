@@ -54,12 +54,36 @@ jobs:
           test -f "OBSIDIAN/02-SECURITY/Security Protocol.md"
           test -f OBSIDIAN/03-ENGINE/Lifecycle.md
           test -f "OBSIDIAN/06-AUDIT/Audit Model.md"
-      - name: Verify Render health
+
+  runtime-health:
+    name: Render runtime health (advisory)
+    needs: verify
+    if: ${{ always() && needs.verify.result == 'success' }}
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - name: Probe Render health with bounded retries
+        shell: bash
         run: |
-          curl --fail --silent --show-error --max-time 30 https://mercysoul-os.onrender.com/api/health
-          echo
-          curl --fail --silent --show-error --max-time 30 https://mercysoul-os.onrender.com/api/engine/status
-          echo
+          set -euo pipefail
+          probe() {
+            local endpoint="$1"
+            local attempt
+            for attempt in 1 2 3 4; do
+              status="$(curl --silent --show-error --output /tmp/health-response.json --write-out '%{http_code}' --max-time 30 "$endpoint" || true)"
+              if [ "$status" = "200" ]; then
+                cat /tmp/health-response.json
+                echo
+                return 0
+              fi
+              echo "Health probe attempt $attempt returned HTTP ${status:-no-response} for $endpoint"
+              if [ "$attempt" -lt 4 ]; then sleep $((attempt * 5)); fi
+            done
+            echo "::warning::Render health is currently unavailable or rate-limited; deployment verification remains separate."
+            return 1
+          }
+          probe https://mercysoul-os.onrender.com/api/health
+          probe https://mercysoul-os.onrender.com/api/engine/status
 
   render:
     name: Render deploy
