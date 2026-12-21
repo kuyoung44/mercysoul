@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>MercySoul Dominion · 44MS16</title>
+<style>
+:root{color-scheme:dark;--bg:#080808;--panel:#15140f;--gold:#ffd400;--goldline:#74631a;--text:#eeeae0;--muted:#aaa69b;--quiet:#77736a;--green:#8bd5a4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 32%,#29220b55,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,sans-serif;min-height:100vh;padding-bottom:82px}
+header{text-align:center;padding:30px 18px 22px;border-bottom:1px solid #806c1d}.ankh{font-size:38px;line-height:1;color:var(--gold)}h1{font-size:clamp(27px,6vw,44px);line-height:1.1;color:var(--gold);margin:16px 0 8px;letter-spacing:-.04em}.eyebrow{color:#c9c3b4;letter-spacing:.13em;font-size:clamp(12px,3vw,17px)}.version{color:#c9c3b4;letter-spacing:.15em;margin-top:12px}
+main{max-width:760px;margin:0 auto;padding:22px 16px}.panel{border:1px solid var(--goldline);border-radius:28px;background:linear-gradient(145deg,#1c190d,#10100e 78%);padding:22px;margin-bottom:16px;box-shadow:0 18px 55px #0007}.panel h2{color:var(--gold);font-size:25px;margin:0 0 14px}.muted{color:var(--muted)}.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mode{border:1px solid #55491b;background:#11100c;color:var(--text);border-radius:14px;padding:12px 8px;text-align:center;cursor:pointer}.mode strong{display:block;color:var(--gold);font-size:15px}.mode small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.mode[aria-pressed=true]{background:#332b08;border-color:var(--gold);box-shadow:inset 0 0 0 1px #ffd40066}.notice{font-size:12px;color:var(--muted);margin-top:12px}.field{display:block;margin:16px 0 6px;color:#d8d2c4;font-size:16px}input{width:100%;border:1px solid #6d5d20;background:#0b0b0a;color:var(--text);border-radius:18px;padding:18px 16px;font:inherit;font-size:17px;outline:none}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px #ffd40022}button.primary{border:0;border-radius:999px;background:var(--gold);color:#151100;padding:14px 24px;font-weight:800;font-size:16px;margin-top:16px;cursor:pointer}.project{border-top:1px solid #51471f;padding:14px 0}.project:first-of-type{border-top:0}.project-title{font-weight:700}.project-meta{font-size:13px;color:var(--muted)}.pill{display:inline-block;border:1px solid #6d5d20;color:#e8d67c;border-radius:999px;padding:2px 9px;font-size:11px;margin-top:7px}.empty{color:var(--quiet);padding:8px 0}.queue-row{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid #ffffff12}.queue-row:last-child{border:0}.queue-row strong{font-size:13px}.queue-row span{font-size:12px;color:var(--muted)}.nav{position:fixed;bottom:0;left:0;right:0;background:#0c0c0bee;backdrop-filter:blur(14px);border-top:1px solid #6d5d20;display:flex;justify-content:space-around;gap:4px;padding:12px 6px calc(12px + env(safe-area-inset-bottom));overflow-x:auto}.nav a{color:#c9c4b8;text-decoration:none;font-weight:650;font-size:12px;white-space:nowrap;padding:5px}.nav a[aria-current=page]{color:var(--gold);background:#3a300c;border-radius:30px;padding-inline:12px}.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:390px){.panel{padding:18px}.mode{padding:10px 4px}.mode small{font-size:10px}.nav a{font-size:11px}}
+</style>
+</head>
+<body>
+<header><div class="ankh" aria-hidden="true">☥</div><h1>MercySoul #Dominion</h1><div class="eyebrow">44MS16 · INTELLIGENCE &amp; GUARDIAN</div><div class="version">V3.1 · ENERGY-RESPONSIVE</div></header>
+<main>
+<section class="panel" aria-labelledby="pace-title">
+<h2 id="pace-title">Choose your pace</h2>
+<div class="muted">Your selection sets the pace. MercySoul does not infer your energy, mood, health or capacity.</div>
+<div class="mode-grid" role="group" aria-label="Operating mode" style="margin-top:16px">
+<button class="mode" data-mode="REST" aria-pressed="false"><strong>REST</strong><small>Quiet &amp; defer</small></button>
+<button class="mode" data-mode="STEADY" aria-pressed="true"><strong>STEADY</strong><small>Conserve &amp; resume</small></button>
+<button class="mode" data-mode="FLOW" aria-pressed="false"><strong>FLOW</strong><small>Build &amp; research</small></button>
+</div>
+<p class="notice" id="mode-note" aria-live="polite">STEADY · Batch nonurgent work. Resume only from verified checkpoints.</p>
+<p class="notice">Mode is stored on this browser only. It does not change Android settings or remotely control your phone.</p>
+</section>
+<section class="panel" aria-labelledby="project-title">
+<h2 id="project-title">Project tracker</h2>
+<form id="project-form">
+<label class="field" for="project-name">Project name</label>
+<input id="project-name" name="project" maxlength="100" placeholder="Project name" required>
+<label class="field" for="milestone">Next milestone</label>
+<input id="milestone" name="milestone" maxlength="180" placeholder="Next verifiable milestone" required>
+<button class="primary" type="submit">Add project</button>
+</form>
+<div id="projects" aria-live="polite" style="margin-top:16px"><p class="empty">No projects added yet.</p></div>
+</section>
+<section class="panel" aria-labelledby="queue-title">
+<h2 id="queue-title">Work queue</h2>
+<div class="muted">This MVP records your selected operating pace and project milestones locally. It does not execute jobs or claim remote synchronization.</div>
+<div class="queue-row"><strong>Operating mode</strong><span id="queue-mode">STEADY</span></div>
+<div class="queue-row"><strong>Deferred work</strong><span>Not connected yet</span></div>
+<div class="queue-row"><strong>Device connection</strong><span>Not verified</span></div>
+</section>
+</main>
+<nav class="nav" aria-label="MercySoul navigation">
+<a href="/">Home</a><a href="/vision-brain.html">Brain</a><a href="/automation.html">Automation</a><a href="/guardian.html">Guardian</a><a href="/dominion-control.html" aria-current="page">Projects</a><a href="/journal.html">Journal</a><a href="/principles.html">Principles</a>
+</nav>
+<script>
+const KEY_MODE='mercysoul.energy-mode.v1',KEY_PROJECTS='mercysoul.projects.v1';
+const descriptions={REST:'REST · Quiet noncritical notifications and defer eligible work. Critical security alerts must remain visible.',STEADY:'STEADY · Batch nonurgent work. Resume only from verified checkpoints.',FLOW:'FLOW · Prioritize explicitly requested build and research work; approval gates remain active.'};
+const modeNote=document.getElementById('mode-note');
+function safeRead(key,fallback){try{const value=JSON.parse(localStorage.getItem(key));return value??fallback}catch{return fallback}}
+function setMode(mode){if(!Object.hasOwn(descriptions,mode))return;localStorage.setItem(KEY_MODE,mode);document.querySelectorAll('[data-mode]').forEach(button=>button.setAttribute('aria-pressed',String(button.dataset.mode===mode)));modeNote.textContent=descriptions[mode];document.getElementById('queue-mode').textContent=mode}
+document.querySelectorAll('[data-mode]').forEach(button=>button.addEventListener('click',()=>setMode(button.dataset.mode)));
+function renderProjects(){const root=document.getElementById('projects'),items=safeRead(KEY_PROJECTS,[]);root.replaceChildren();if(!Array.isArray(items)||!items.length){const empty=document.createElement('p');empty.className='empty';empty.textContent='No projects added yet.';root.append(empty);return}items.forEach(item=>{const article=document.createElement('article');article.className='project';const title=document.createElement('div');title.className='project-title';title.textContent=item.name;const milestone=document.createElement('div');milestone.className='project-meta';milestone.textContent='Next verifiable milestone: '+item.milestone;const status=document.createElement('span');status.className='pill';status.textContent='RECORDED LOCALLY · NOT VERIFIED';article.append(title,milestone,status);root.append(article)})}
+document.getElementById('project-form').addEventListener('submit',event=>{event.preventDefault();const name=document.getElementById('project-name').value.trim(),milestone=document.getElementById('milestone').value.trim();if(!name||!milestone)return;const items=safeRead(KEY_PROJECTS,[]);items.unshift({name,milestone,createdAt:new Date().toISOString()});localStorage.setItem(KEY_PROJECTS,JSON.stringify(items.slice(0,50)));event.currentTarget.reset();renderProjects()});
+setMode(safeRead(KEY_MODE,'STEADY'));renderProjects();
+</script>
+</body>
+</html>
