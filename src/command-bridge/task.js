@@ -28,11 +28,12 @@ export function parseCommand(input) {
   const normalized = command.replace(/^44ms16\s*(?:[—:-]\s*)?/i, '').trim();
   if (!normalized) throw new Error('Add a build request after 44ms16.');
   const hold = UNSAFE_PATTERNS.some((pattern) => pattern.test(normalized));
-  const slug = normalized.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'task';
-  const suffix = crypto.createHash('sha256').update(normalized).digest('hex').slice(0, 8);
+  const safeRequest = redactSecrets(normalized);
+  const slug = safeRequest.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 36) || 'task';
+  const suffix = crypto.createHash('sha256').update(safeRequest).digest('hex').slice(0, 8);
   return {
     command,
-    request: redactSecrets(normalized),
+    request: safeRequest,
     held: hold,
     holdReason: hold ? 'Potentially destructive, financial, credential, permission, or production operation. No GitHub write was performed.' : null,
     branch: 'ai/command-' + slug + '-' + suffix,
