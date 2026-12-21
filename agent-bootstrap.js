@@ -7,12 +7,14 @@ import { runPersonalBot, personalBotStatus } from './src/agent/personal-bot.js';
 import { whatsappStatus, handleWhatsAppWebhook } from './src/whatsapp-cloud.js';
 import { facebookMessengerStatus, handleFacebookWebhook } from './src/facebook-messenger.js';
 import commandCenterRouter from './src/command-center/routes.js';
+import commandBridgeRouter from './src/command-bridge/routes.js';
 import cursorRouter from './src/cursor/routes.js';
 import { initializeAiFraudPersistence } from './src/ai-fraud-rule.js';
 import { mercySoulAiStatus, runMercySoulAI } from './src/ai/mercy-soul-ai.js';
 import linkProtectionRouter from './src/governance/link-protection-router.js';
 
 app.use('/api', commandCenterRouter);
+app.use('/api', commandBridgeRouter);
 app.use('/api', cursorRouter);
 app.use('/api', linkProtectionRouter);
 
