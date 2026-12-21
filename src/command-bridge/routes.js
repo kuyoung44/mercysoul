@@ -78,6 +78,10 @@ router.post('/command-bridge/tasks', async (req, res) => {
       'No merge, deployment, secret, permission, billing, or production-data action is authorized by this issue.',
     ].join('\n');
 
+    const repositoryInfo = await githubJson('https://api.github.com/repos/' + owner + '/' + repo);
+    const defaultBranch = repositoryInfo.default_branch || 'main';
+    const baseRef = await githubJson('https://api.github.com/repos/' + owner + '/' + repo + '/git/ref/heads/' + encodeURIComponent(defaultBranch));
+
     const issue = await githubJson('https://api.github.com/repos/' + owner + '/' + repo + '/issues', {
       method: 'POST',
       body: JSON.stringify({ title: '[Command Bridge] ' + task.request.slice(0, 80), body: issueBody, labels: ['enhancement'] }),
@@ -86,7 +90,17 @@ router.post('/command-bridge/tasks', async (req, res) => {
     task.issueNumber = issue.number || null;
     task.status = 'issue_created';
     task.approvalState = 'issue_created_implementation_not_approved';
-    res.status(201).json({ ok: true, dryRun: false, task, executionPerformed: false, next: 'Inspect the task, create/use its isolated feature branch, and route to Copilot only if enabled.' });
+    try {
+      await githubJson('https://api.github.com/repos/' + owner + '/' + repo + '/git/refs', {
+        method: 'POST',
+        body: JSON.stringify({ ref: 'refs/heads/' + task.branch, sha: baseRef.object.sha }),
+      });
+      task.branchCreated = true;
+    } catch (_branchError) {
+      task.branchCreated = false;
+      task.branchStatus = 'creation_failed_or_branch_exists';
+    }
+    res.status(201).json({ ok: true, dryRun: false, task, executionPerformed: false, next: task.branchCreated ? 'The isolated branch exists. Assign Copilot manually only if enabled; implementation and draft PR still require review.' : 'Issue exists, but branch creation needs owner inspection before retrying.' });
   } catch (error) {
     res.status(502).json({ ok: false, error: error.message || 'Unable to create GitHub task.' });
   }
