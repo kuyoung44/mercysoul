@@ -35,3 +35,9 @@ test('validator rejects branches outside ai namespace', () => {
   task.branch = 'main';
   assert.equal(validateTaskBrief(task).valid, false);
 });
+
+test('redacts email addresses and phone numbers from task content', () => {
+  const value = redactSecrets('Contact mercy@example.com or +234 801 234 5678');
+  assert.doesNotMatch(value, /mercy@example\.com/);
+  assert.doesNotMatch(value, /\+234 801 234 5678/);
+});
