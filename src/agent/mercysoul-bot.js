@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
 import OpenAI from 'openai';
+import { automationResponseStatus, createAutomationPlan } from '../automation/response-engine.js';
 
 const WHATSAPP = 'https://wa.me/2348135278110';
 const CATALOG = [
@@ -58,12 +59,26 @@ export function mercysoulBotStatus() {
     catalog: CATALOG,
     whatsapp: WHATSAPP,
     modelConfigured: Boolean(process.env.OPENAI_API_KEY),
+    automation: automationResponseStatus(),
   };
 }
 
 export async function runMercySoulBot({ message, sessionId, userId, phone, senderId } = {}) {
   const userMessage = normalize(message);
   if (!userMessage) return { ok: false, error: 'message is required' };
+
+  const plan = createAutomationPlan({ message: userMessage, source: 'mercysoul-bot' });
+  if (plan.response.requiresApproval) {
+    const action = plan.response.requestedAction.replaceAll('_', ' ');
+    return {
+      ok: true,
+      sessionId: sessionKey({ sessionId, userId, phone, senderId }),
+      reply: `I can help prepare this, but I cannot ${action} or carry out an external action from this chat. No action has been taken. If you want, I can prepare a draft for your review. Aṣẹ.`,
+      whatsapp: WHATSAPP,
+      automation: plan.response,
+      plan,
+    };
+  }
 
   const key = sessionKey({ sessionId, userId, phone, senderId });
   let history = sessions.get(key) || [];
@@ -88,7 +103,7 @@ export async function runMercySoulBot({ message, sessionId, userId, phone, sende
   sessions.set(key, trimHistory(history));
   if (sessions.size > MAX_SESSIONS) sessions.delete(sessions.keys().next().value);
 
-  return { ok: true, sessionId: key, reply, whatsapp: WHATSAPP, memory: 'last 5 messages' };
+  return { ok: true, sessionId: key, reply, whatsapp: WHATSAPP, memory: 'last 5 messages', automation: plan.response, plan };
 }
 
 export function clearMercySoulBotSession(sessionId) {

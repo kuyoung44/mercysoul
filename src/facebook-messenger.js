@@ -80,6 +80,10 @@ export async function handleFacebookWebhook(req, res) {
       if (!senderId || !message || event.message?.is_echo) continue;
       try {
         const bot = await runMercySoulBot({ message, senderId });
+        if (bot.automation?.requiresApproval) {
+          console.warn('[MercySoul Guardian] Facebook reply dispatch held for approval-required request.');
+          continue;
+        }
         const reply = bot.reply || await generateReply(message);
         await sendFacebookMessage(senderId, reply);
       } catch (error) {
