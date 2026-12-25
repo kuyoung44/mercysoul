@@ -1,0 +1,36 @@
+name: Dominion Memory Foundation Contract
+
+on:
+  push:
+    branches: [develop]
+    paths:
+      - "supabase/migrations/20261225000*_dominion_memory_*.sql"
+      - "src/contracts/dominion-memory-migration.test.js"
+      - ".github/workflows/dominion-memory-staging-contract.yml"
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    branches: [develop]
+    paths:
+      - "supabase/migrations/20261225000*_dominion_memory_*.sql"
+      - "src/contracts/dominion-memory-migration.test.js"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dominion-memory-foundation-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  migration-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Validate memory migration guardrails
+        run: node --test src/contracts/dominion-memory-migration.test.js
