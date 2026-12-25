@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0f">
+<meta name="description" content="MercySoul Dominion command-driven operating workspace.">
+<title>MercySoul Dominion HQ</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0f;--panel:#12151e;--panel2:#191d28;--line:#303544;--gold:#e8c65a;--text:#f4f1e8;--muted:#a5a9b7;--green:#83d6a6;--amber:#e8bb64;--red:#f08c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 75% -20%,#3a3018 0,transparent 42%),var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,Segoe UI,sans-serif}
+a{color:var(--gold)}button,input{font:inherit}button{cursor:pointer}.shell{max-width:1500px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:8px 0 18px}.brand{font-weight:900;letter-spacing:.13em}.brand span,.eyebrow{color:var(--gold)}.eyebrow{font-size:.72rem;font-weight:800;letter-spacing:.18em}.sub,.muted{color:var(--muted)}.status{border:1px solid #365443;color:var(--green);border-radius:99px;padding:5px 10px;font-size:.76rem}.hero{padding:25px 0 20px}.hero h1{font-size:clamp(2rem,5vw,3.7rem);line-height:1.04;margin:7px 0}.hero p{max-width:780px;color:var(--muted);margin:0}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.panel{background:linear-gradient(150deg,var(--panel2),var(--panel));border:1px solid var(--line);border-radius:15px;padding:16px;min-width:0}.panel h2{font-size:1rem;margin:0 0 8px}.wide{grid-column:1/-1}.division{display:block;color:var(--text);text-decoration:none;min-height:125px;transition:border-color .15s,transform .15s}.division:hover{border-color:var(--gold);transform:translateY(-2px)}.division .num{font:700 .72rem ui-monospace,monospace;color:var(--gold)}.division strong{display:block;margin:9px 0 4px;font-size:1rem}.division small{color:var(--muted)}.command{display:flex;gap:9px;flex-wrap:wrap}.command input{flex:1;min-width:190px;background:#080a10;border:1px solid #555b6b;border-radius:10px;color:white;padding:13px}.btn{border:1px solid var(--line);background:#242a37;color:var(--text);border-radius:10px;padding:10px 13px}.primary{background:var(--gold);color:#171309;border-color:var(--gold);font-weight:850}.output{white-space:pre-wrap;overflow-wrap:anywhere;background:#090b10;border:1px solid var(--line);border-radius:10px;padding:13px;min-height:90px;font: .82rem/1.55 ui-monospace,monospace;color:#d9dddf}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 8px;font-size:.72rem;color:var(--muted);margin:3px 4px 3px 0}.guard{border-left:3px solid var(--green);background:#122019;padding:12px;border-radius:0 9px 9px 0;font-size:.86rem}.warn{border-left:3px solid var(--amber);background:#211d12;padding:12px;border-radius:0 9px 9px 0;font-size:.86rem}.row{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.log{display:grid;gap:7px}.logitem{padding:9px 10px;border:1px solid var(--line);border-radius:9px;overflow-wrap:anywhere;font-size:.82rem}.footer{border-top:1px solid var(--line);margin-top:22px;padding:14px 0;color:var(--muted);font-size:.76rem}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:560px){.shell{padding:13px}.grid{grid-template-columns:1fr 1fr}.panel{padding:13px}.division{min-height:118px}.command{display:grid}.command input,.command button{width:100%}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<main class="shell">
+<header class="top"><div><div class="brand">MERCYSOUL <span>DOMINION</span></div><div class="sub">Founder-led operating workspace · LEGACY_44</div></div><div class="row"><span class="status">LOCAL WORKSPACE READY</span><a href="/workspace.html">Open browser workspace ↗</a></div></header>
+<section class="hero"><div class="eyebrow">THE WORD → THE COMMAND → THE CREATION</div><h1>Dominion HQ</h1><p>One command desk for the MercySoul operating world. Turn clear intent into a reviewable plan, preserve human authority, and keep a record of what actually happened.</p></section>
+<section class="grid">
+<div class="panel wide"><div class="row"><div><div class="eyebrow">01 / COMMAND DESK</div><h2>Speak the next instruction</h2></div><span class="pill">PREVIEW FIRST · NO AUTO-EXECUTION</span></div>
+<form id="commandForm" class="command"><input id="commandInput" maxlength="500" required autocomplete="off" placeholder="e.g. Plan a new MercySoul landing page"><button class="btn primary" type="submit">Prepare command</button></form>
+<p class="muted" style="font-size:.8rem">Try: “Plan a website refresh”, “Review project security”, “Organize my operating documents”, or “Prepare a revenue plan”.</p>
+<div id="commandResult" class="output" aria-live="polite">Awaiting your instruction. Nothing will be executed from this screen.</div>
+<div class="row" style="margin-top:10px"><span id="planState" class="muted">No plan prepared yet.</span><button id="clearCommand" class="btn" type="button">Clear</button></div>
+</div>
+<div class="panel wide"><div class="eyebrow">02 / THE DOMINION DIVISIONS</div><h2>Eight connected departments</h2><div class="grid" id="divisions">
+<a class="panel division" href="#word"><span class="num">01</span><strong>Dominion Word</strong><small>Constitution, mission, knowledge and standards.</small></a>
+<a class="panel division" href="#command"><span class="num">02</span><strong>Command HQ</strong><small>Instructions, routing, plans and approvals.</small></a>
+<a class="panel division" href="#vision"><span class="num">03</span><strong>Vision Brain</strong><small>Research, reasoning and decision support.</small></a>
+<a class="panel division" href="#creation"><span class="num">04</span><strong>Creation Studio</strong><small>Websites, software, art and brand assets.</small></a>
+<a class="panel division" href="#operations"><span class="num">05</span><strong>Operations HQ</strong><small>Projects, tasks, delivery and records.</small></a>
+<a class="panel division" href="#revenue"><span class="num">06</span><strong>Revenue HQ</strong><small>Offers, customers, payments and evidence.</small></a>
+<a class="panel division" href="#security"><span class="num">07</span><strong>Security HQ</strong><small>Access, privacy, audit and verification.</small></a>
+<a class="panel division" href="#legacy"><span class="num">08</span><strong>Legacy Vault</strong><small>Backups, continuity and succession records.</small></a>
+</div></div>
+<div class="panel" id="word"><div class="eyebrow">GOVERNING WORD</div><h2>Seven Dominion principles</h2><p class="muted">Light · Principle · Creation · Mercy · Sovereignty · Abundance · Legacy</p><div class="guard">Human dignity comes before institutional growth. Security, privacy, consent and truth govern every workflow.</div></div>
+<div class="panel" id="security"><div class="eyebrow">SAFETY GATE</div><h2>Operating rule</h2><p><span class="pill">PRESSURE → HOLD</span><span class="pill">UNVERIFIED → ZERO EXECUTION</span><span class="pill">SAFE + AUTHORIZED → PROCEED</span></p><div class="warn">Production deployment, payments, deletion, credential changes and external communications remain outside this preview-only workspace.</div></div>
+<div class="panel" id="operations"><div class="eyebrow">WORK CONTROL</div><h2>Execution lifecycle</h2><p class="muted">Draft → Preview → Review → Explicit approval → Execute → Verify → Record.</p><span class="pill">Owner-controlled</span><span class="pill">Reversible by design</span><span class="pill">Evidence required</span></div>
+<div class="panel" id="legacy"><div class="eyebrow">CONTINUITY</div><h2>Portable by design</h2><p class="muted">The workspace keeps its local activity history in this browser. Durable cross-device records require a separately verified database connection and backup test.</p><a href="https://github.com/kuyoung44/mercysoul">Source repository ↗</a></div>
+<div class="panel wide"><div class="row"><div><div class="eyebrow">03 / ACTIVITY LEDGER</div><h2>Recent workspace activity</h2></div><button id="clearLog" class="btn" type="button">Clear local history</button></div><div id="activity" class="log"><div class="muted">No activity recorded.</div></div></div>
+</section>
+<footer class="footer">MercySoul Dominion HQ · Preview workspace v1 · No production actions are enabled here. Local history is browser-specific and is not a substitute for a verified backup.</footer>
+</main>
+<script>
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+const STORE='msd-hq-activity-v1';
+const divisions=[['Dominion Word',['constitution','mission','principle','policy','knowledge','document']],['Command HQ',['command','plan','workflow','instruction','task']],['Vision Brain',['research','analyze','strategy','decision','intelligence']],['Creation Studio',['website','app','software','design','art','brand','build','create']],['Operations HQ',['project','operation','schedule','organize','delivery']],['Revenue HQ',['revenue','income','customer','offer','payment','sales']],['Security HQ',['security','privacy','permission','audit','verify','test']],['Legacy Vault',['backup','continuity','archive','legacy','restore']]];
+const sensitive=/\b(delete|destroy|drop|withdraw|transfer|pay|charge|publish|deploy|production|prod|merge|send email|send message|rotate secret|change password)\b/i;
+function history(){try{return JSON.parse(localStorage.getItem(STORE)||'[]')}catch{return[]}}
+function save(items){try{localStorage.setItem(STORE,JSON.stringify(items.slice(0,30)))}catch{}}
+function record(message){const items=history();items.unshift({message,at:new Date().toLocaleString()});save(items);render()}
+function render(){const host=$('activity'),items=history();host.replaceChildren();if(!items.length){host.textContent='No activity recorded.';host.className='log muted';return}host.className='log';items.forEach(x=>{const el=document.createElement('div');el.className='logitem';el.textContent=x.at+' · '+x.message;host.append(el)})}
+function route(command){const lower=command.toLowerCase();const ranked=divisions.map(([name,words])=>({name,score:words.reduce((n,w)=>n+(lower.includes(w)?1:0),0)})).filter(x=>x.score).sort((a,b)=>b.score-a.score);return ranked.length?ranked.slice(0,3):[{name:'Vision Brain',score:0}]}
+function showPlan(command,departments,requiresApproval,task){const lines=['MERCYSOUL DOMINION · COMMAND PREVIEW','Instruction: '+command,'Suggested departments: '+departments.map(x=>x.name).join(' → '),'Approval classification: '+(requiresApproval?'HOLD — sensitive or live action detected':'PLAN ONLY — no live action requested'),'Execution: DISABLED IN THIS WORKSPACE','Next step: review the plan, refine the instruction, and authorize any future action through a separately secured workflow.'];if(task?.id)lines.push('Server plan reference: '+task.id,'Server status: '+task.status);$('commandResult').textContent=lines.join('\n');$('planState').textContent='Preview prepared · '+new Date().toLocaleTimeString();record('Prepared preview: '+command.slice(0,110))}
+$('commandForm').addEventListener('submit',async e=>{e.preventDefault();const command=$('commandInput').value.trim();if(!command)return;const departments=route(command),requiresApproval=sensitive.test(command);showPlan(command,departments,requiresApproval);try{const response=await fetch('/api/command-center/plan',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({command})});if(response.ok){const data=await response.json();if(data?.task){showPlan(command,departments,requiresApproval,data.task);}}}catch{ /* Offline preview remains available. */ }});
+$('clearCommand').addEventListener('click',()=>{$('commandInput').value='';$('commandResult').textContent='Awaiting your instruction. Nothing will be executed from this screen.';$('planState').textContent='No plan prepared yet.'});
+$('clearLog').addEventListener('click',()=>{save([]);render()});
+render();
+})();
+</script>
+</body>
+</html>
