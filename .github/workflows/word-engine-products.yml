@@ -5,6 +5,9 @@ on:
       - "public/product-generators.js"
       - "public/business-product-studio.html"
       - "src/word-engine/**"
+      - "public/storefront.html"
+      - "public/storefront.js"
+      - "src/storefront/**"
       - ".github/workflows/word-engine-products.yml"
   push:
     branches: [develop]
@@ -23,4 +26,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test src/word-engine/product-generators.test.js
+      - run: node --test src/word-engine/product-generators.test.js src/storefront/storefront.test.js
