@@ -2,7 +2,7 @@
 
 ## Status
 - Contract: MSD-MEM-001 v1.0.0 remains frozen and unchanged.
-- Storage: additive staging schema in `supabase/migrations/202612250001_dominion_memory_foundation_v1.sql`.
+- Storage: additive staging schema in migrations `202612250001` through `202612250003` (foundation, authenticated-grant hardening, service-role audit hardening).
 - Legacy table: `ms_agent_memories` is not altered.
 - Provider connection: CLOSED.
 - Production migration/deployment: NOT AUTHORIZED by this change.
@@ -19,7 +19,7 @@
 - Anonymous access is revoked.
 - Providers receive no direct table grants.
 - Provider handoff must be performed by a server-side adapter that rechecks owner, workspace, allowlist, classification, active consent, scope, expiry and revocation on every request.
-- Audit updates and deletes are rejected by a database trigger.
+- Audit updates and deletes are rejected by a database trigger; the service role has SELECT + INSERT only.
 - No service-role key or provider credential may be placed in browser code.
 
 ## Workspace isolation
@@ -30,6 +30,15 @@ The schema stores `workspace_id` separately from `owner_id`. RLS guarantees owne
 - No automatic export to Dropbox/Drive is enabled.
 - Retention and deletion workflows must write audit evidence and verify recovery requirements before destructive changes.
 - Archived and deleted lifecycle states are excluded from provider retrieval by the future service adapter.
+
+## Verified in dedicated staging project
+- All three tables exist and have RLS enabled.
+- `anon` has no SELECT privilege on the three tables.
+- Authenticated grants are limited to owner RLS-backed memory CRUD, consent SELECT/INSERT/UPDATE, and audit SELECT only.
+- Service-role audit grants are limited to SELECT/INSERT; UPDATE/DELETE privileges are revoked.
+- Audit no-UPDATE/no-DELETE triggers are present.
+- Supabase security issue scan returned no findings (security check complete).
+- Migration history records all three staging migrations.
 
 ## Verification checklist
 1. Confirm the three tables exist in the dedicated staging Supabase project.
