@@ -8,6 +8,9 @@ on:
       - "public/storefront.html"
       - "public/storefront.js"
       - "src/storefront/**"
+      - "public/business-launch-kit.html"
+      - "public/business-launch-kit.js"
+      - "src/business-launch-kit/**"
       - "public/quote-profit-tool.html"
       - "public/quote-profit-tool.js"
       - "src/quote-profit/**"
@@ -32,4 +35,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test src/word-engine/product-generators.test.js src/storefront/storefront.test.js src/quote-profit/quote-profit.test.js
+      - run: node --test src/word-engine/product-generators.test.js src/storefront/storefront.test.js src/quote-profit/quote-profit.test.js src/business-launch-kit/business-launch-kit.test.js
