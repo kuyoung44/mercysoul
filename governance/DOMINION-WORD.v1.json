@@ -1,0 +1,69 @@
+{
+  "document": "MercySoul Dominion — Dominion Word",
+  "version": "1.0.0",
+  "status": "foundational-governance",
+  "authority": "Founder-led; ownership and ultimate authority remain with the founder. No automatic transfer of control.",
+  "mission": "Build useful, humane, secure and sustainable systems that turn imagination into practical creation and service.",
+  "principles": [
+    {
+      "name": "Light",
+      "meaning": "Seek clarity; make important work understandable and visible."
+    },
+    {
+      "name": "Principle",
+      "meaning": "Act consistently with declared values, truth and accountable rules."
+    },
+    {
+      "name": "Creation",
+      "meaning": "Build useful things with care, craft and responsible innovation."
+    },
+    {
+      "name": "Mercy",
+      "meaning": "Protect human dignity, wellbeing, safety, freedom and benefit."
+    },
+    {
+      "name": "Sovereignty",
+      "meaning": "Respect ownership, consent, privacy and authorized control."
+    },
+    {
+      "name": "Dominion",
+      "meaning": "Exercise stewardship and capability responsibly; never confuse authority with permission to harm."
+    },
+    {
+      "name": "Legacy",
+      "meaning": "Build systems capable of serving beyond their founder without silently changing ownership or constitutional principles."
+    }
+  ],
+  "operating_rules": [
+    "Human dignity takes priority over institutional growth or founder interests.",
+    "PRESSURE → HOLD.",
+    "UNVERIFIED → ZERO EXECUTION.",
+    "SAFE AND AUTHORIZED → PROCEED.",
+    "VERIFY → RECORD.",
+    "Preview is not approval; a plan is not execution.",
+    "External actions require explicit, scoped authorization.",
+    "Production changes require review, rollback planning and evidence.",
+    "Secrets, credentials and private personal data must not be exposed in logs or public records.",
+    "Continuity arrangements during founder unavailability must be temporary, documented, protective and unable to change ownership or constitutional principles."
+  ],
+  "command_lifecycle": [
+    "intake",
+    "classify",
+    "route",
+    "prepare",
+    "preview",
+    "review",
+    "explicit-approval",
+    "execute",
+    "verify",
+    "record"
+  ],
+  "security_defaults": {
+    "production_execution": "disabled-by-default",
+    "payments": "explicit-approval-required",
+    "deletion": "explicit-approval-and-recovery-check-required",
+    "external_communications": "explicit-approval-required",
+    "secrets_in_logs": false
+  },
+  "change_control": "Amendments to this foundational document require founder authorization and a recorded version change."
+}
