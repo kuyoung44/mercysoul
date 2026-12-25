@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#090a0f"><title>MercySoul Word Engine — Business Product Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#090a0f;--panel:#151b27;--line:#343d4d;--gold:#e8c65a;--ink:#f7f2e5;--muted:#aab2c0}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% -10%,#493a19,transparent 38%),var(--bg);color:var(--ink);font:15px/1.55 system-ui,sans-serif}.wrap{max-width:1120px;margin:auto;padding:18px}.top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:10px 0 18px}.brand{font-weight:900;letter-spacing:.12em}.gold,.eyebrow{color:var(--gold)}.eyebrow{font-size:.72rem;letter-spacing:.17em;font-weight:850}.hero{padding:30px 0}.hero h1{font-size:clamp(2.2rem,7vw,4.4rem);line-height:1;margin:10px 0}.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:minmax(280px,.8fr) minmax(0,1.2fr);gap:14px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;min-width:0}.field{display:grid;gap:6px;margin:12px 0}.field label{font-size:.82rem;color:var(--muted)}input,textarea,select{width:100%;background:#090e17;border:1px solid #566174;color:var(--ink);border-radius:9px;padding:12px;font:inherit}textarea{min-height:85px;resize:vertical}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button{border:1px solid var(--line);border-radius:9px;padding:11px 14px;background:#252d3b;color:var(--ink);font:inherit;font-weight:700}.primary{background:var(--gold);color:#181308;border-color:var(--gold)}button:disabled{opacity:.4}.preview{background:#fff;border-radius:10px;overflow:hidden;color:#111}.preview iframe{width:100%;height:650px;border:0;display:block;background:#fff}.bar{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:10px;background:#e9edf2;color:#182130;font-size:.8rem}.notice{margin-top:14px;padding:11px;border-left:3px solid var(--gold);background:#211e15;color:#e8dfc9;font-size:.83rem}.ledger{display:grid;gap:7px;margin-top:10px}.entry{border:1px solid var(--line);border-radius:8px;padding:9px;color:var(--muted);font-size:.8rem}.footer{border-top:1px solid var(--line);margin-top:20px;padding:15px 0;color:var(--muted);font-size:.78rem}@media(max-width:760px){.grid{grid-template-columns:1fr}.wrap{padding:13px}.panel{padding:14px}.preview iframe{height:560px}}
+</style>
+</head>
+<body><main class="wrap">
+<header class="top"><div><div class="brand">MERCYSOUL <span class="gold">DOMINION</span></div><div class="muted">WORD ENGINE · BUSINESS PRODUCT STUDIO</div></div><a class="gold" href="/word-engine.html">Back to Word Engine</a></header>
+<section class="hero"><div class="eyebrow">WORD → PRODUCT → CUSTOMER VALUE</div><h1>Make something <span class="gold">useful.</span></h1><p class="muted">Generate real, editable business deliverables from your instruction. Preview, print or export the artifact as an HTML file.</p></section>
+<section class="grid">
+<div class="panel"><div class="eyebrow">01 / PRODUCT BRIEF</div><h2>What are we creating?</h2>
+<div class="field"><label for="type">Deliverable</label><select id="type"><option value="website">Business website</option><option value="proposal">Client service proposal</option><option value="invoice">Invoice draft</option><option value="campaign">Social media campaign pack</option></select></div>
+<div class="field"><label for="business">Business / brand name</label><input id="business" maxlength="80" value="MercySoul Dominion"></div>
+<div class="field"><label for="tagline">Tagline / value statement</label><input id="tagline" maxlength="160" value="Your Vision, Made Sacred — and Strategic."></div>
+<div class="field"><label for="offer">What are you selling or delivering?</label><textarea id="offer" maxlength="500">Websites, brand identity, AI-assisted artwork and practical business systems.</textarea></div>
+<div class="field"><label for="customer">Customer / recipient (where relevant)</label><input id="customer" maxlength="100" placeholder="Customer name"></div>
+<div class="field"><label for="amount">Agreed amount (where relevant)</label><input id="amount" maxlength="60" placeholder="e.g. ₦85,000"></div>
+<div class="field"><label for="date">Date</label><input id="date" type="date"></div>
+<div class="field"><label for="contact">Verified contact details</label><input id="contact" maxlength="120" placeholder="Your real business email or phone"></div>
+<div class="actions"><button class="primary" id="generate">Generate product</button><button id="reset" type="button">Reset</button></div>
+<div class="notice">Use only verified prices, contact details and service claims. Invoice output is a draft—not proof of payment. This studio does not send invoices or collect money.</div>
+</div>
+<div class="panel"><div class="eyebrow">02 / GENERATED PRODUCT</div><div class="bar"><strong id="title">No product generated yet</strong><span id="status">WAITING</span></div><div class="preview"><iframe id="preview" title="Business product preview" sandbox="allow-modals"></iframe></div>
+<div class="actions"><button id="download" disabled>Export HTML</button><button id="print" disabled>Print / Save PDF</button></div>
+<div class="eyebrow" style="margin-top:20px">03 / LOCAL CREATION LEDGER</div><div id="ledger" class="ledger"><div class="muted">No products generated yet.</div></div>
+</div></section>
+<footer class="footer">MercySoul Dominion · Word Engine Product Studio v1.0 · Local-first · No external connections · Review before sending or publishing.</footer>
+</main>
+<script type="module">
+import { buildProductHtml } from "./product-generators.js";
+const $=id=>document.getElementById(id);let current="";
+const fields=["type","business","tagline","offer","customer","amount","date","contact"];
+function values(){return Object.fromEntries(fields.map(id=>[id,$(id).value]));}
+function renderLedger(){let rows=[];try{rows=JSON.parse(localStorage.getItem("msd-product-ledger")||"[]")}catch{}const host=$("ledger");host.replaceChildren();if(!rows.length){host.textContent="No products generated yet.";return}rows.slice(0,8).forEach(row=>{const el=document.createElement("div");el.className="entry";el.textContent=row.when+" · "+row.kind+" · "+row.name;host.append(el)})}
+$("generate").addEventListener("click",()=>{const data=values();if(!data.business.trim()||!data.offer.trim()){$("status").textContent="ADD BUSINESS AND OFFER";return}current=buildProductHtml(data);$("preview").srcdoc=current;$("title").textContent=({website:"Business website",proposal:"Client proposal",invoice:"Invoice draft",campaign:"Social campaign pack"})[data.type]+" · "+data.business;$("status").textContent="GENERATED · REVIEW";$("download").disabled=false;$("print").disabled=false;let rows=[];try{rows=JSON.parse(localStorage.getItem("msd-product-ledger")||"[]")}catch{}rows.unshift({when:new Date().toLocaleString(),kind:data.type,name:data.business});try{localStorage.setItem("msd-product-ledger",JSON.stringify(rows.slice(0,8)))}catch{}renderLedger()});
+$("download").addEventListener("click",()=>{if(!current)return;const url=URL.createObjectURL(new Blob([current],{type:"text/html;charset=utf-8"}));const a=document.createElement("a");a.href=url;a.download="mercysoul-"+$("type").value+"-draft.html";document.body.append(a);a.click();a.remove();URL.revokeObjectURL(url)});
+$("print").addEventListener("click",()=>{if(current)$("preview").contentWindow.print()});
+$("reset").addEventListener("click",()=>{fields.forEach(id=>$(id).value="");current="";$("preview").srcdoc="";$("title").textContent="No product generated yet";$("status").textContent="WAITING";$("download").disabled=true;$("print").disabled=true});
+if(!$("date").value)$("date").value=new Date().toISOString().slice(0,10);renderLedger();
+</script></body></html>
