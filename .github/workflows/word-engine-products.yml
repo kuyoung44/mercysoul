@@ -1,0 +1,26 @@
+name: Word Engine Product Tests
+on:
+  pull_request:
+    paths:
+      - "public/product-generators.js"
+      - "public/business-product-studio.html"
+      - "src/word-engine/**"
+      - ".github/workflows/word-engine-products.yml"
+  push:
+    branches: [develop]
+    paths:
+      - "public/product-generators.js"
+      - "public/business-product-studio.html"
+      - "src/word-engine/**"
+      - ".github/workflows/word-engine-products.yml"
+permissions:
+  contents: read
+jobs:
+  product-generator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test src/word-engine/product-generators.test.js
