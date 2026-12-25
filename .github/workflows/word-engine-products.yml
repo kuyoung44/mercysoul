@@ -8,6 +8,12 @@ on:
       - "public/storefront.html"
       - "public/storefront.js"
       - "src/storefront/**"
+      - "public/business-launch-kit.html"
+      - "public/business-launch-kit.js"
+      - "src/business-launch-kit/**"
+      - "public/quote-profit-tool.html"
+      - "public/quote-profit-tool.js"
+      - "src/quote-profit/**"
       - ".github/workflows/word-engine-products.yml"
   push:
     branches: [develop]
@@ -15,6 +21,12 @@ on:
       - "public/product-generators.js"
       - "public/business-product-studio.html"
       - "src/word-engine/**"
+      - "public/business-launch-kit.html"
+      - "public/business-launch-kit.js"
+      - "src/business-launch-kit/**"
+      - "public/quote-profit-tool.html"
+      - "public/quote-profit-tool.js"
+      - "src/quote-profit/**"
       - ".github/workflows/word-engine-products.yml"
 permissions:
   contents: read
@@ -26,4 +38,4 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test src/word-engine/product-generators.test.js src/storefront/storefront.test.js
+      - run: node --test src/word-engine/product-generators.test.js src/storefront/storefront.test.js src/quote-profit/quote-profit.test.js src/business-launch-kit/business-launch-kit.test.js
