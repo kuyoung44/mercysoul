@@ -33,6 +33,7 @@ import { operatingSystemStatus, executeOperatingSystem } from './src/mercyos-ope
 import { startVisionBrainTurn, executeVisionBrainTool, continueVisionBrainTurn, visionBrainAsyncStatus } from './src/vision-brain/async-agent.js';
 import orchestratorRouter from './src/orchestrator/http.js';
 import integrationRouter from './src/integrations/routes.js';
+import { tracingConfig, tracingMiddleware } from './middleware/tracing.js';
 import { engineStatus as controlEngineStatus, runEngine } from './src/engine/kernel.js';
 import { runPersonalBot, personalBotStatus } from './src/agent/personal-bot.js';
 import { INNER_PROTECTOR_PROTOCOL, innerProtectorStatus, runInnerProtectorChore } from './src/governance/inner-state-protector.js';
@@ -87,6 +88,7 @@ app.use((req, res, next) => {
   req.requestId = requestId;
   next();
 });
+app.use(tracingMiddleware);
 app.use((req, res, next) => {
   if (isBlockedIp(req)) return res.status(403).json(gateResponse());
   next();
@@ -95,6 +97,7 @@ app.use(watchtowerMiddleware);
 app.use(instantJusticeMiddleware);
 app.use('/api', orchestratorRouter);
 app.use('/api/integrations', integrationRouter);
+app.get('/api/observability/tracing', (_req, res) => res.json({ ok: true, tracing: tracingConfig() }));
 app.get('/api/engine/status', (_req, res) => res.json({
   ok: true,
   ...controlEngineStatus(),
