@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0911">
+<title>MercySoul | Integrations</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0911;--panel:#171321;--line:#30283d;--gold:#d4ad63;--text:#f5f1e8;--muted:#aaa2b4;--quiet:#766e80}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0,#281d38 0,transparent 38%),var(--bg);color:var(--text);font:15px system-ui,sans-serif}
+main{max-width:920px;margin:auto;padding:24px 16px 48px}.top{display:flex;justify-content:space-between;align-items:center;gap:14px}.brand{color:var(--gold);font-size:12px;letter-spacing:.18em;font-weight:700}.title{font-size:clamp(28px,7vw,44px);margin:8px 0}.muted{color:var(--muted)}.status{border:1px solid var(--line);border-radius:999px;padding:7px 10px;color:var(--muted);font-size:12px}
+.summary{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.metric,.item{background:rgba(23,19,33,.94);border:1px solid var(--line);border-radius:16px;padding:15px}.metric strong{display:block;font-size:24px;margin-top:4px}.metric span,.small{font-size:12px;color:var(--muted)}
+.list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.item-head{display:flex;justify-content:space-between;gap:8px;align-items:center}.provider{font-size:18px;font-weight:650}.pill{font-size:11px;border:1px solid var(--line);border-radius:999px;padding:5px 8px;color:var(--muted)}.details{margin:12px 0 0;color:var(--muted);font-size:13px}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}button,a{font:inherit;border-radius:10px;padding:9px 12px;border:1px solid var(--line);background:#211a2b;color:var(--text);text-decoration:none}button:disabled{opacity:.5}a{color:var(--gold)}.notice{border-left:3px solid var(--gold);padding:12px 14px;background:#191522;border-radius:8px;margin:18px 0;color:var(--muted);font-size:13px}.foot{margin-top:22px;color:var(--quiet);font-size:12px;text-align:center}
+@media(max-width:560px){.list{grid-template-columns:1fr}.summary{gap:7px}.metric{padding:11px}.metric strong{font-size:20px}.top{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body><main>
+<header class="top"><div><div class="brand">MERCYSOUL DOMINION</div><h1 class="title">Integration Registry</h1><div class="muted">One command centre for connected services.</div></div><span id="mode" class="status">Checking registry…</span></header>
+<section class="summary" aria-label="Registry summary">
+<div class="metric"><span>REGISTERED</span><strong id="registered">—</strong></div>
+<div class="metric"><span>CONNECTED</span><strong id="connected">—</strong></div>
+<div class="metric"><span>WRITE ENABLED</span><strong id="writes">—</strong></div>
+</section>
+<div class="notice" id="notice">Loading integration registry…</div>
+<section id="integrations" class="list" aria-live="polite"></section>
+<div class="actions"><a href="/command-center.html">Back to Command Centre</a><button id="refresh" type="button">Refresh registry</button></div>
+<footer class="foot">Founder-governed · Read-only baseline · No approval, no execution.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const labels={notion:'Knowledge and project records',dropbox:'Files and project assets',google_calendar:'Events and scheduling',linear:'Development issues and projects',atlassian:'Engineering project records',miro:'Visual planning boards'};
+async function load(){
+ $('mode').textContent='Loading…';
+ try{
+  const response=await fetch('/api/integrations',{headers:{accept:'application/json'}});
+  if(!response.ok)throw new Error('Registry request failed ('+response.status+')');
+  const data=await response.json();
+  $('registered').textContent=data.totals.registered;
+  $('connected').textContent=data.totals.connected;
+  $('writes').textContent=data.totals.writeEnabled;
+  $('mode').textContent=data.mode.replaceAll('_',' ');
+  $('notice').textContent=data.note;
+  $('integrations').replaceChildren(...data.integrations.map(item=>{
+   const article=document.createElement('article');article.className='item';
+   const head=document.createElement('div');head.className='item-head';
+   const name=document.createElement('div');name.className='provider';name.textContent=item.name;
+   const status=document.createElement('span');status.className='pill';status.textContent=item.status.replaceAll('_',' ');
+   head.append(name,status);
+   const desc=document.createElement('p');desc.className='details';desc.textContent=labels[item.id]||item.category;
+   const permission=document.createElement('p');permission.className='small';permission.textContent='Permission: '+item.permissionMode.replaceAll('_',' ')+' · Writes disabled';
+   article.append(head,desc,permission);return article;
+  }));
+ }catch(error){$('mode').textContent='Unavailable';$('notice').textContent=error.message;$('integrations').replaceChildren();}
+}
+$('refresh').addEventListener('click',load);load();
+</script></body></html>
