@@ -33,7 +33,7 @@ async function load(){
  try{
   const response=await fetch('/api/integrations',{headers:{accept:'application/json'}});
   if(!response.ok)throw new Error('Registry request failed ('+response.status+')');
-  const data=await response.json();
+  const envelope=await response.json();const data=envelope.data||envelope;
   $('registered').textContent=data.totals.registered;
   $('connected').textContent=data.totals.connected;
   $('writes').textContent=data.totals.writeEnabled;
