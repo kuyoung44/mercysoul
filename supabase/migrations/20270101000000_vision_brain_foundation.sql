@@ -86,18 +86,19 @@ create table public.analytics_events (
  id uuid primary key default gen_random_uuid(),
  workspace_id uuid not null references public.workspaces(id) on delete cascade,
  brand_id uuid,
- source_id uuid references public.analytics_sources(id) on delete set null,
+ source_id uuid,
  event_name text not null,
  occurred_at timestamptz not null default now(),
  event_data jsonb not null default '{}'::jsonb,
  ingested_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict,
+ foreign key(source_id,workspace_id) references public.analytics_sources(id,workspace_id) on delete set null (source_id)
 );
 create table public.ad_metrics_daily (
  id uuid primary key default gen_random_uuid(),
  workspace_id uuid not null references public.workspaces(id) on delete cascade,
  brand_id uuid,
- source_id uuid references public.analytics_sources(id) on delete set null,
+ source_id uuid,
  provider text not null,
  campaign_ref text not null,
  metric_date date not null,
@@ -109,7 +110,8 @@ create table public.ad_metrics_daily (
  raw_metrics jsonb not null default '{}'::jsonb,
  ingested_at timestamptz not null default now(),
  foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict,
- unique(workspace_id,provider,campaign_ref,metric_date)
+ unique(workspace_id,provider,campaign_ref,metric_date),
+ foreign key(source_id,workspace_id) references public.analytics_sources(id,workspace_id) on delete set null (source_id)
 );
 create table public.opportunities (
  id uuid primary key default gen_random_uuid(),
