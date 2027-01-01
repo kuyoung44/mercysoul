@@ -43,7 +43,7 @@ create table public.assistant_threads (
  state text not null default 'open' check (state in ('open','archived')),
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete set null
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
 );
 create table public.assistant_messages (
  id uuid primary key default gen_random_uuid(),
@@ -68,7 +68,7 @@ create table public.content_assets (
  metadata jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now(),
  updated_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete set null
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
 );
 create table public.analytics_sources (
  id uuid primary key default gen_random_uuid(),
@@ -80,7 +80,7 @@ create table public.analytics_sources (
  status text not null default 'disconnected' check (status in ('disconnected','connected','paused','error')),
  config jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete set null
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
 );
 create table public.analytics_events (
  id uuid primary key default gen_random_uuid(),
@@ -91,7 +91,7 @@ create table public.analytics_events (
  occurred_at timestamptz not null default now(),
  event_data jsonb not null default '{}'::jsonb,
  ingested_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete set null
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
 );
 create table public.ad_metrics_daily (
  id uuid primary key default gen_random_uuid(),
@@ -108,7 +108,7 @@ create table public.ad_metrics_daily (
  currency char(3) not null default 'NGN',
  raw_metrics jsonb not null default '{}'::jsonb,
  ingested_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete set null,
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict,
  unique(workspace_id,provider,campaign_ref,metric_date)
 );
 create table public.opportunities (
@@ -149,7 +149,7 @@ create table public.site_scans (
  findings jsonb not null default '[]'::jsonb,
  scanned_at timestamptz,
  created_at timestamptz not null default now(),
- foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete set null
+ foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
 );
 create table public.payments (
  id uuid primary key default gen_random_uuid(),
