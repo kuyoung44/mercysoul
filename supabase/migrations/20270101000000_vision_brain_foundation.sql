@@ -80,6 +80,7 @@ create table public.analytics_sources (
  status text not null default 'disconnected' check (status in ('disconnected','connected','paused','error')),
  config jsonb not null default '{}'::jsonb,
  created_at timestamptz not null default now(),
+ unique(id,workspace_id),
  foreign key(brand_id,workspace_id) references public.brands(id,workspace_id) on delete restrict
 );
 create table public.analytics_events (
