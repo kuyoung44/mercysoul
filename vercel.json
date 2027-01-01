@@ -62,6 +62,10 @@
       "dest": "/api/index.js"
     },
     {
+      "src": "/vision-brain/?",
+      "dest": "/vision-brain.html"
+    },
+    {
       "src": "/si-bot/?",
       "dest": "/index.html"
     },
