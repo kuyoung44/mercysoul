@@ -74,7 +74,7 @@ Every public table has RLS enabled. Tenant-scoped policies call a narrowly scope
 ## Roles
 
 - owner: workspace ownership and member administration
-- admin: workspace configuration and team administration
+- admin: workspace configuration and brand/content administration (membership changes remain owner-only in this initial migration)
 - editor: content, brand and scanner operations
 - analyst: analytics, ad metrics and finance read access
 - viewer: read-only workspace visibility
