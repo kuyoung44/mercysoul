@@ -339,11 +339,24 @@ using ((select private.has_workspace_role(workspace_id,array['owner','admin'])))
 create policy briefings_read_recipient_or_admin on public.briefings for select to authenticated
 using (recipient_user_id=(select auth.uid()) or (select private.has_workspace_role(workspace_id,array['owner','admin'])));
 
+revoke all on
+ public.workspaces,public.workspace_memberships,public.brands,public.assistant_threads,
+ public.assistant_messages,public.content_assets,public.analytics_sources,public.analytics_events,
+ public.ad_metrics_daily,public.opportunities,public.opportunity_scans,public.site_scans,
+ public.payments,public.subscriptions,public.audit_events,public.briefings
+from public,anon;
 grant select,insert,update,delete on
  public.workspaces,public.workspace_memberships,public.brands,public.assistant_threads,
  public.assistant_messages,public.content_assets,public.analytics_sources,public.analytics_events,
  public.ad_metrics_daily,public.opportunities,public.opportunity_scans,public.site_scans,
  public.payments,public.subscriptions,public.audit_events,public.briefings
 to authenticated;
-grant usage,select on sequence public.audit_events_id_seq to authenticated;
+grant all on
+ public.workspaces,public.workspace_memberships,public.brands,public.assistant_threads,
+ public.assistant_messages,public.content_assets,public.analytics_sources,public.analytics_events,
+ public.ad_metrics_daily,public.opportunities,public.opportunity_scans,public.site_scans,
+ public.payments,public.subscriptions,public.audit_events,public.briefings
+to service_role;
+revoke all on sequence public.audit_events_id_seq from public,anon;
+grant usage,select on sequence public.audit_events_id_seq to authenticated,service_role;
 commit;
