@@ -2,7 +2,6 @@
 -- Hosted database changes require a separate, explicit approval.
 
 begin;
-create extension if not exists pgcrypto;
 create schema if not exists private;
 revoke all on schema private from public, anon;
 grant usage on schema private to authenticated;
